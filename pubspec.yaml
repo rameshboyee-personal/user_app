@@ -2,7 +2,7 @@ name: flutter_grocery
 description: A new Flutter application.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+1
+version: 1.0.5+6
 
 environment:
   sdk: ^3.8.1
@@ -72,6 +72,7 @@ dependencies:
 
 
   collection: any
+  video_player: ^2.10.1
 #  google_maps_webservice: any
 dev_dependencies:
   flutter_test:
@@ -88,6 +89,7 @@ flutter:
     - assets/image/
     - assets/svg/
     - assets/language/
+    - assets/video/
     - assets/
 
   fonts:

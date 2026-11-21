@@ -380,35 +380,35 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 itemBuilder: (index) {
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                                    child: RadioGroup<int>(
-                                      groupValue: orderProvider.selectDateSlot,
-                                      onChanged: (value) {
-                                        if (value != null) {
-                                          orderProvider.updateDateSlot(value);
-                                        }
-                                      },
-                                      child: InkWell(
-                                        onTap: ()=> orderProvider.updateDateSlot(index),
-                                        child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                    child: InkWell(
+                                      onTap: ()=> orderProvider.updateDateSlot(index),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
 
-                                          Radio<int>(value: index),
-                                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                          Text(
-                                            index == 0
-                                                ? getTranslated('today', context)
-                                                : index == 1
-                                                ? getTranslated('tomorrow', context)
-                                                : DateConverterHelper.estimatedDate(DateTime.now().add(const Duration(days: 2))),
-                                            style: poppinsRegular.copyWith(
-                                              color: index == orderProvider.selectDateSlot
-                                                  ? Theme.of(context).primaryColor
-                                                  : Theme.of(context).textTheme.bodyLarge?.color,
-                                            ),
-                                          ),
-                                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                        ],
+                                        Radio<int>(
+                                          value: index,
+                                          groupValue: orderProvider.selectDateSlot,
+                                          onChanged: (value) {
+                                            if (value != null) {
+                                              orderProvider.updateDateSlot(value);
+                                            }
+                                          },
                                         ),
+                                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+
+                                        Text(
+                                          index == 0
+                                              ? getTranslated('today', context)
+                                              : index == 1
+                                              ? getTranslated('tomorrow', context)
+                                              : DateConverterHelper.estimatedDate(DateTime.now().add(const Duration(days: 2))),
+                                          style: poppinsRegular.copyWith(
+                                            color: index == orderProvider.selectDateSlot
+                                                ? Theme.of(context).primaryColor
+                                                : Theme.of(context).textTheme.bodyLarge?.color,
+                                          ),
+                                        ),
+                                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                      ],
                                       ),
                                     ),
                                   );

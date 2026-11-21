@@ -30,8 +30,8 @@ class _CustomZoomWidgetState extends State<CustomZoomWidget> {
     final y = details.localPosition.dy;
 
     _transController.value = Matrix4.identity()
-      ..translateByDouble(-x, -y, 0.0, 1.0)
-      ..scaleByDouble(2.0, 2.0, 1.0, 1.0);
+      ..translate(-x, -y, 0.0)
+      ..scale(2.0, 2.0, 1.0);
   }
 
   @override

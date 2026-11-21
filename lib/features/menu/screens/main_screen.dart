@@ -93,7 +93,7 @@ class _MainScreenState extends State<MainScreen> {
                         ),
                         title: splash.pageIndex == 0 ?
                         Row(children: [
-                          Image.asset(Images.appLogo, width: 28),
+                          Image.asset(Images.appLogo, width: 36, height: 36, fit: BoxFit.contain),
                           const SizedBox(width: Dimensions.paddingSizeSmall),
 
                           Expanded(child: Column(

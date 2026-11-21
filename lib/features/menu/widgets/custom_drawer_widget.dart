@@ -169,9 +169,9 @@ class _CustomDrawerWidgetState extends State<CustomDrawerWidget>
 
     return Transform(
       transform: Matrix4.identity()
-        ..translateByDouble(slideAmount, 0.0, 0.0, 1.0)
+        ..translate(slideAmount, 0.0, 0.0)
         ..rotateZ(rotationAngle)
-        ..scaleByDouble(contentScale, contentScale, 1.0, 1.0),
+        ..scale(contentScale, contentScale, 1.0),
       alignment: Alignment.centerLeft,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(cornerRadius),

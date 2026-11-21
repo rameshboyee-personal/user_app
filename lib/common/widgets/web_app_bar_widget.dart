@@ -91,7 +91,7 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                           value: themeProvider.darkTheme,
                           activeTrackColor: Theme.of(context).primaryColor,
                           inactiveThumbColor: Colors.white,
-                          activeThumbColor: Colors.white,
+                          activeColor: Colors.white,
                           inactiveTrackColor: Theme.of(context).primaryColor,
 
                         ),

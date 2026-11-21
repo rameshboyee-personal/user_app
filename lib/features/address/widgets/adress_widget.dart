@@ -74,10 +74,11 @@ class AddressWidget extends StatelessWidget {
 
               Expanded(flex: 2, child: Row(children: [
                 fromSelectAddress ?
-                RadioGroup<int>(
+                Radio<int>(
+                  value: index,
                   groupValue: locationProvider.selectAddressIndex,
+                  activeColor: Theme.of(context).primaryColor,
                   onChanged: (value) {},
-                  child: Radio<int>(value: index, activeColor: Theme.of(context).primaryColor),
                 ) :
                 Icon(Icons.location_on, color: Theme.of(context).primaryColor, size: 25),
                 const SizedBox(width: Dimensions.paddingSizeDefault),

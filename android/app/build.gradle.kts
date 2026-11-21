@@ -13,6 +13,21 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val pubspecFile = rootProject.file("../pubspec.yaml")
+var appVersionName = flutter.versionName
+var appVersionCode = flutter.versionCode
+
+if (pubspecFile.exists()) {
+    pubspecFile.forEachLine { line ->
+        if (line.trim().startsWith("version:")) {
+            val vStr = line.substringAfter("version:").trim().removeSurrounding("\"").removeSurrounding("'")
+            val parts = vStr.split("+")
+            if (parts.isNotEmpty()) appVersionName = parts[0].trim()
+            if (parts.size > 1) appVersionCode = parts[1].trim().toIntOrNull() ?: appVersionCode
+        }
+    }
+}
+
 android {
     namespace = "com.seawala.store"
     compileSdk = 36
@@ -20,10 +35,10 @@ android {
     defaultConfig {
         multiDexEnabled = true
         applicationId = "com.seawala.store"
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = 36
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     compileOptions {

@@ -13,7 +13,7 @@ class _OnHoverWidgetState extends State<OnHoverWidget> {
   bool isHovered = false;
   @override
   Widget build(BuildContext context) {
-    final hoverTransformed = Matrix4.identity()..scaleByDouble(1.05, 1.03, 1.0, 1.0);
+    final hoverTransformed = Matrix4.identity()..scale(1.05, 1.03, 1.0);
     final transform = isHovered ? hoverTransformed : Matrix4.identity();
     final shedow1 = BoxDecoration(
       // shape: BoxShape.circle,

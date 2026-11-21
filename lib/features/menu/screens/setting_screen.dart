@@ -37,7 +37,7 @@ class SettingsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
               children: [
                 SwitchListTile(
-                  activeThumbColor: Theme.of(context).primaryColor,
+                  activeColor: Theme.of(context).primaryColor,
                   value: Provider.of<ThemeProvider>(context).darkTheme,
                   onChanged: (bool isActive) =>Provider.of<ThemeProvider>(context, listen: false).toggleTheme(),
                   title: Text(getTranslated('dark_theme', context), style: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge)),

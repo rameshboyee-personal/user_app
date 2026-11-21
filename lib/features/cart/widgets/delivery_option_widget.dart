@@ -19,25 +19,25 @@ class DeliveryOptionWidget extends StatelessWidget {
       ),
       child: Consumer<OrderProvider>(
         builder: (context, order, child) {
-          return RadioGroup<String>(
-            groupValue: order.orderType,
-            onChanged: (value) {
-              if (value != null) {
-                order.setOrderType(value);
-              }
-            },
-            child: InkWell(
-              onTap: () => order.setOrderType(value),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Radio<String>(value: value),
+          return InkWell(
+            onTap: () => order.setOrderType(value),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Radio<String>(
+                value: value,
+                groupValue: order.orderType,
+                onChanged: (val) {
+                  if (val != null) {
+                    order.setOrderType(val);
+                  }
+                },
+              ),
 
-                Text(title!, style: order.orderType == value
-                    ? poppinsSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)
-                    : poppinsRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeDefault),
-              ]),
-            ),
+              Text(title!, style: order.orderType == value
+                  ? poppinsSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)
+                  : poppinsRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+            ]),
           );
         },
       ),

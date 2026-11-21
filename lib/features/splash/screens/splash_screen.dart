@@ -22,8 +22,8 @@ import 'package:flutter_grocery/main.dart';
 import 'package:flutter_grocery/utill/app_constants.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/images.dart';
-import 'package:flutter_grocery/utill/styles.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -36,10 +36,17 @@ class _SplashScreenState extends State<SplashScreen> {
   StreamSubscription<List<ConnectivityResult>>? subscription;
   NotificationBody? notificationBody;
   bool isNotLoaded = true;
-
+  VideoPlayerController? _controller;
+  bool _isVideoFinished = false;
+  VoidCallback? _pendingNavigation;
+  Timer? _fallbackTimer;
 
   @override
   void dispose() {
+    _fallbackTimer?.cancel();
+    subscription?.cancel();
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -47,13 +54,64 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
+    _initVideo();
     triggerFirebaseNotification();
-
     _checkConnectivity();
 
     Provider.of<SplashProvider>(context, listen: false).initSharedData();
     Provider.of<CartProvider>(context, listen: false).getCartData();
     _route();
+  }
+
+  void _initVideo() {
+    _controller = VideoPlayerController.asset('assets/video/splash_video.mp4')
+      ..initialize().then((_) {
+        if (mounted) {
+          setState(() {});
+          _controller?.setLooping(false);
+          _controller?.setVolume(0.0);
+          _controller?.play();
+        }
+      }).catchError((error) {
+        if (kDebugMode) {
+          print('Splash video error: $error');
+        }
+      });
+
+    _controller?.addListener(_videoListener);
+
+    // Fallback timer matching the 3-second splash video
+    _fallbackTimer = Timer(const Duration(milliseconds: 3000), () {
+      _markVideoFinished();
+    });
+  }
+
+  void _videoListener() {
+    if (_controller != null && _controller!.value.isInitialized) {
+      if (_controller!.value.position >= _controller!.value.duration &&
+          _controller!.value.duration > Duration.zero) {
+        _markVideoFinished();
+      }
+    }
+  }
+
+  void _markVideoFinished() {
+    if (!_isVideoFinished && mounted) {
+      _isVideoFinished = true;
+      if (_pendingNavigation != null) {
+        final nav = _pendingNavigation!;
+        _pendingNavigation = null;
+        nav();
+      }
+    }
+  }
+
+  void _navigateWhenReady(VoidCallback navigationAction) {
+    if (_isVideoFinished) {
+      navigationAction();
+    } else {
+      _pendingNavigation = navigationAction;
+    }
   }
 
   Future<void> triggerFirebaseNotification() async {
@@ -87,11 +145,13 @@ class _SplashScreenState extends State<SplashScreen> {
                   : 'Unable to connect to server: ${AppConstants.baseUrl}',
               isError: true,
             );
-            if (splashProvider.showIntro()) {
-              RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
-            } else {
-              RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
-            }
+            _navigateWhenReady(() {
+              if (splashProvider.showIntro()) {
+                RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
+              } else {
+                RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+              }
+            });
           }
         });
       }
@@ -121,27 +181,39 @@ class _SplashScreenState extends State<SplashScreen> {
       Future.delayed(const Duration(milliseconds: 5)).then((_) {
         if (AppConstants.appVersion < minimumVersion &&
             !ResponsiveHelper.isWeb()) {
-          RouteHelper.getUpdateRoute(action: RouteAction.pushNamedAndRemoveUntil);
+          _navigateWhenReady(() {
+            RouteHelper.getUpdateRoute(action: RouteAction.pushNamedAndRemoveUntil);
+          });
         }
         else {
           if (MaintenanceHelper.isMaintenanceModeEnable(configModel) &&
               MaintenanceHelper.isCustomerMaintenanceEnable(configModel)) {
             if (mounted) {
-              RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+              _navigateWhenReady(() {
+                RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+              });
             }
           }
           else if (notificationBody != null) {
-            notificationRoute();
+            _navigateWhenReady(() {
+              notificationRoute();
+            });
           } else if (Provider.of<AuthProvider>(Get.context!, listen: false).isLoggedIn()) {
             Provider.of<AuthProvider>(Get.context!, listen: false).updateToken();
-            RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+            _navigateWhenReady(() {
+              RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+            });
           } else {
             if (Provider
                 .of<SplashProvider>(Get.context!, listen: false)
                 .showIntro()) {
-              RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
+              _navigateWhenReady(() {
+                RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
+              });
             } else {
-              RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+              _navigateWhenReady(() {
+                RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+              });
             }
           }
         }
@@ -173,29 +245,27 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return CustomPopScopeHandelDeepLinkWidget(
       child: Scaffold(
+        backgroundColor: const Color(0xFFF9E01A),
         body: Consumer<SplashProvider>(
-            builder: (context, splashProvider, _) {
-              if (splashProvider.configModel != null && isNotLoaded) {
-                isNotLoaded = false;
-                _onConfigAction(
-                    splashProvider.configModel, splashProvider, context);
-              }
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Image.asset(Images.appLogo, height: 130, width: 500),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-      
-                  Text(AppConstants.appName,
-                      textAlign: TextAlign.center,
-                      style: poppinsMedium.copyWith(
-                        color: Theme.of(context).primaryColor,
-                        fontSize: 30,
-                      )),
-                ],
-              );
+          builder: (context, splashProvider, _) {
+            if (splashProvider.configModel != null && isNotLoaded) {
+              isNotLoaded = false;
+              _onConfigAction(
+                  splashProvider.configModel, splashProvider, context);
             }
+            return SizedBox.expand(
+              child: _controller != null && _controller!.value.isInitialized
+                  ? FittedBox(
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: _controller!.value.size.width,
+                        height: _controller!.value.size.height,
+                        child: VideoPlayer(_controller!),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            );
+          },
         ),
       ),
     );
