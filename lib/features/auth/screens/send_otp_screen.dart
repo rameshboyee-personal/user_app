@@ -44,7 +44,6 @@ class _SendOtpScreenState extends State<SendOtpScreen> {
     super.initState();
     _phoneNumberController = TextEditingController();
 
-    final ConfigModel configModel = Provider.of<SplashProvider>(context, listen: false).configModel!;
     final AuthProvider authProvider =  Provider.of<AuthProvider>(context, listen: false);
 
     UserLogData? userData = authProvider.getUserData();
@@ -177,12 +176,10 @@ class _SendOtpScreenState extends State<SendOtpScreen> {
                               }else {
                                 String phoneWithCountryCode = countryCode! + _phoneNumberController!.text.trim();
                                 if(PhoneNumberCheckerHelper.isPhoneValidWithCountryCode(phoneWithCountryCode)){
-                                  if(AuthHelper.isPhoneVerificationEnable(configModel)){
-                                    await verificationProvider.sendVerificationCode(context,
-                                      configModel, phoneWithCountryCode, type: VerificationType.phone.name,
-                                      fromPage: FromPage.otp.name
-                                    );
-                                  }
+                                  await verificationProvider.sendVerificationCode(context,
+                                    configModel, phoneWithCountryCode, type: VerificationType.phone.name,
+                                    fromPage: FromPage.otp.name
+                                  );
                                 }else{
                                   showCustomSnackBarHelper(getTranslated('invalid_phone_number', context));
                                 }

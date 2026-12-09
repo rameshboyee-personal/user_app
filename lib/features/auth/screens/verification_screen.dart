@@ -107,7 +107,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   )),
                 ),
 
-                if(AppMode.demo == AppConstants.appMode && !isFirebaseOTP)
+                if((AppMode.demo == AppConstants.appMode && !isFirebaseOTP) || verificationProvider.isStaticOtp)
                   Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                     child: Text(getTranslated('for_demo_purpose_use', context), style: poppinsMedium.copyWith(
                       color: Theme.of(context).disabledColor,
@@ -172,7 +172,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             onPressed: verificationProvider.currentTime! > 0 ? null :  () async {
 
                               if(widget.fromPage != FromPage.forget.name){
-                                await verificationProvider.sendVerificationCode(context, config!,
+                                await verificationProvider.sendVerificationCode(context, config,
                                   userInput, type: isPhone ? VerificationType.phone.name : VerificationType.email.name, fromPage: widget.fromPage
                                 );
                               }else{
@@ -237,16 +237,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             buttonText: getTranslated('verify', context),
                             onPressed: () {
                               if (widget.fromPage == FromPage.otp.name) {
-                                if(isPhone && AuthHelper.isFirebaseVerificationEnable(config)){
-                                  authProvider.firebaseOtpLogin(
-                                    context, phoneNumber: widget.userInput,
-                                    session: '${widget.session}',
-                                    otp: verificationProvider.verificationCode,
-                                  );
-                                }else if(isPhone && AuthHelper.isPhoneVerificationEnable(config)){
+                                if(isPhone){
                                   verificationProvider.verifyPhoneForOtp(userInput).then((value){
-                                    final (responseModel, tempToken) = value;
-                                    if((responseModel != null && responseModel.isSuccess) && tempToken == null) {
+                                    final (responseModel, _) = value;
+                                    if(responseModel != null && responseModel.isSuccess) {
                                       if (authProvider.isActiveRememberMe) {
                                         String userCountryCode = PhoneNumberCheckerHelper.getCountryCode(userInput)!;
                                         authProvider.saveUserNumberAndPassword(UserLogData(
@@ -260,11 +254,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                         authProvider.clearUserLogData();
                                       }
                                       RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
-
-                                    }else if((responseModel != null && responseModel.isSuccess) && tempToken != null){
-                                      RouteHelper.getOtpRegistration(tempToken, userInput, action: RouteAction.pushNamedAndRemoveUntil);
                                     }
-
                                   });
                                 }
                               }else if (widget.fromPage == FromPage.login.name) {

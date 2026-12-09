@@ -66,6 +66,9 @@ class HtmlViewerScreen extends StatelessWidget {
 
 
     if(data.isNotEmpty) {
+      if (htmlType == HtmlType.faq) {
+        data = _formatFaqHtml(data);
+      }
       data = data.replaceAll('href=', 'target="_blank" href=');
     }
 
@@ -124,5 +127,14 @@ class HtmlViewerScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatFaqHtml(String raw) {
+    String formatted = raw.replaceAll('\r\n', '\n').replaceAll('\n', '<br>');
+    formatted = formatted.replaceAllMapped(
+      RegExp(r'(?<!^)(?<!<br>)\s+(\d+\.\s+[A-Z])'),
+      (match) => '<br><br>${match.group(1)}',
+    );
+    return formatted;
   }
 }

@@ -131,7 +131,7 @@ class AuthRepo {
 
   Future<ApiResponseModel> checkPhone(String phone) async {
     try {
-      Response response = await dioClient!.post(AppConstants.checkPhoneUri+phone, data: {"phone": phone});
+      Response response = await dioClient!.post(AppConstants.checkPhoneUri+phone, data: {"phone": phone, "mobile_otp": true});
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
@@ -151,7 +151,7 @@ class AuthRepo {
   Future<ApiResponseModel> verifyOtp(String phone, String token) async {
     try {
       Response response = await dioClient!.post(
-          AppConstants.verifyOtpUri, data: {"phone": phone.trim(), "token": token});
+          AppConstants.verifyOtpUri, data: {"phone": phone.trim(), "token": token, "auto_register": true});
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

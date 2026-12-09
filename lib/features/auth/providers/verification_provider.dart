@@ -31,6 +31,9 @@ class VerificationProvider with ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _isStaticOtp = false;
+  bool get isStaticOtp => _isStaticOtp;
+
 
   String _verificationCode = '';
   String get verificationCode => _verificationCode;
@@ -46,14 +49,16 @@ class VerificationProvider with ChangeNotifier {
 
 
 
-  Future<void> sendVerificationCode(BuildContext buildContext, ConfigModel config, String userInput, {required String type, required String fromPage}) async {
+  Future<void> sendVerificationCode(BuildContext buildContext, ConfigModel? config, String userInput, {required String type, required String fromPage}) async {
     resendLoadingStatus = true;
     if(fromPage == FromPage.profile.name){
       showLoader(buildContext);
     }
     notifyListeners();
 
-    if(AuthHelper.isCustomerVerificationEnable(config)){
+    if(type == VerificationType.phone.name && fromPage == FromPage.otp.name){
+      await checkPhone(buildContext, userInput, fromPage);
+    }else if(config != null && AuthHelper.isCustomerVerificationEnable(config)){
       if(type == VerificationType.email.name && AuthHelper.isEmailVerificationEnable(config)){
         await checkEmail(buildContext, userInput, fromPage);
       }else if(type == VerificationType.phone.name && AuthHelper.isFirebaseVerificationEnable(config)){
@@ -73,6 +78,7 @@ class VerificationProvider with ChangeNotifier {
     ApiResponseModel apiResponse = await authRepo!.checkPhone(phone);
     ResponseModel responseModel;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      _isStaticOtp = apiResponse.response!.data["otp_mode"] == "static";
       responseModel = ResponseModel(true, apiResponse.response!.data["token"]);
 
      // String? routeName = ModalRoute.of(Get.context!)?.settings.name;
