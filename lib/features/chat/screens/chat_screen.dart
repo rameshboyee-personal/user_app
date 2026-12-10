@@ -89,8 +89,8 @@ class _ChatScreenState extends State<ChatScreen> {
         const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()) :
         ResponsiveHelper.isMobilePhone() && isAdmin && !widget.isAppBar ? null : AppBar(
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).cardColor),
-            color: Theme.of(context).textTheme.bodyLarge!.color,
+            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor),
+            color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor,
             onPressed: () {
               if(!Navigator.canPop(context)){
                 RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
@@ -102,10 +102,10 @@ class _ChatScreenState extends State<ChatScreen> {
           ) ,
           title: Text(
             isAdmin ? '${Provider.of<SplashProvider>(context,listen: false).configModel!.ecommerceName}' : widget.userName,
-            style: poppinsMedium.copyWith(color: Theme.of(context).cardColor),
+            style: poppinsMedium.copyWith(color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor),
 
           ),
-          backgroundColor: Theme.of(context).primaryColor,
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).primaryColor,
           actions: <Widget>[
             Padding(padding: const EdgeInsets.all(8.0), child: Container(
               width: 40,height: 40,

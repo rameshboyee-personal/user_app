@@ -91,13 +91,22 @@ class OrderRepo {
     }
   }
 
-  List<String> getDateList() {
-    List<String> dates = [];
-    dates.add(DateConverterHelper.slotDate(DateTime.now()));
-    dates.add(DateConverterHelper.slotDate(DateTime.now().add(const Duration(days: 1))));
-    dates.add(DateConverterHelper.slotDate(DateTime.now().add(const Duration(days: 2))));
+  List<DateTime> getDeliveryDateList() {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+
+    int daysUntil(int targetWeekday) => (targetWeekday - today.weekday + 7) % 7;
+
+    final List<DateTime> dates = [
+      today.add(Duration(days: daysUntil(DateTime.sunday))),
+      today.add(Duration(days: daysUntil(DateTime.wednesday))),
+    ]..sort((a, b) => a.compareTo(b));
 
     return dates;
+  }
+
+  List<String> getDateList() {
+    return getDeliveryDateList().map(DateConverterHelper.slotDate).toList();
   }
 
 

@@ -146,11 +146,11 @@ class _SplashScreenState extends State<SplashScreen> {
               isError: true,
             );
             _navigateWhenReady(() {
-              if (splashProvider.showIntro()) {
-                RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
-              } else {
+              // if (splashProvider.showIntro()) {
+              //   RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
+              // } else {
                 RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
-              }
+              // }
             });
           }
         });
@@ -204,17 +204,17 @@ class _SplashScreenState extends State<SplashScreen> {
               RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
             });
           } else {
-            if (Provider
-                .of<SplashProvider>(Get.context!, listen: false)
-                .showIntro()) {
-              _navigateWhenReady(() {
-                RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
-              });
-            } else {
+            // if (Provider
+            //     .of<SplashProvider>(Get.context!, listen: false)
+            //     .showIntro()) {
+            //   _navigateWhenReady(() {
+            //     RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);
+            //   });
+            // } else {
               _navigateWhenReady(() {
                 RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
               });
-            }
+            // }
           }
         }
       });

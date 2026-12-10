@@ -4,6 +4,7 @@ import 'package:flutter_grocery/features/category/providers/category_provider.da
 import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
+import 'package:flutter_grocery/utill/color_resources.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/styles.dart';
 import 'package:provider/provider.dart';
@@ -28,19 +29,21 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   @override
   Widget build(BuildContext context) {
     final CategoryProvider categoryProvider = Provider.of<CategoryProvider>(context,listen: false);
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final Color fgColor = Theme.of(context).appBarTheme.foregroundColor ?? (isDarkTheme ? const Color(0xFFFFFDF7) : Theme.of(context).primaryColor);
 
     return AppBar(
       title: Column(
         crossAxisAlignment: isCenter ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
-          Text(title!, style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color)),
+          Text(title!, style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: fgColor)),
           subTitle ?? const SizedBox(),
         ],
       ),
       centerTitle: isCenter?true:false,
       leading: isBackButtonExist ? IconButton(
-        icon: Icon(Icons.arrow_back_ios,color: Theme.of(context).textTheme.bodyLarge!.color),
-        color: Theme.of(context).textTheme.bodyLarge!.color,
+        icon: Icon(Icons.arrow_back_ios, color: fgColor),
+        color: fgColor,
         onPressed: () {
           if(onBackPressed != null ){
             onBackPressed!();
@@ -55,14 +58,14 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
           }
         },
       ) : const SizedBox(),
-      backgroundColor: bgColor ?? Theme.of(context).cardColor,
+      backgroundColor: bgColor ?? (isDarkTheme ? Theme.of(context).cardColor : ColorResources.headerYellow),
       elevation: isElevation ? 2 : 0,
       actions: [
 
         if(fromCategory)
         IconButton(
           icon: Stack(clipBehavior: Clip.none, children: [
-            Icon(Icons.shopping_cart, color: Theme.of(context).disabledColor.withValues(alpha: 0.3), size: 25),
+            Icon(Icons.shopping_cart, color: fgColor, size: 25),
             Positioned(
               top: -7, right: -2,
               child: Container(
@@ -81,7 +84,7 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
         fromCategory ? PopupMenuButton(
             elevation: 20,
             enabled: true,
-            icon: Icon(Icons.more_vert,color: Theme.of(context).textTheme.bodyLarge!.color),
+            icon: Icon(Icons.more_vert, color: fgColor),
             onSelected: (String? value) {
               int index = categoryProvider.allSortBy.indexOf(value);
               categoryProvider.sortCategoryProduct(index);

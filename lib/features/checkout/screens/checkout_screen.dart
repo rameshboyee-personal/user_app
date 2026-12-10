@@ -376,8 +376,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                             CustomSingleChildListWidget(
                                 scrollDirection: Axis.horizontal,
-                                itemCount: 3,
+                                itemCount: orderProvider.getDeliveryDateList().length,
                                 itemBuilder: (index) {
+                                  final DateTime deliveryDate = orderProvider.getDeliveryDateList()[index];
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 2),
                                     child: InkWell(
@@ -396,11 +397,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
                                         Text(
-                                          index == 0
-                                              ? getTranslated('today', context)
-                                              : index == 1
-                                              ? getTranslated('tomorrow', context)
-                                              : DateConverterHelper.estimatedDate(DateTime.now().add(const Duration(days: 2))),
+                                          DateConverterHelper.deliveryDayDate(deliveryDate),
                                           style: poppinsRegular.copyWith(
                                             color: index == orderProvider.selectDateSlot
                                                 ? Theme.of(context).primaryColor

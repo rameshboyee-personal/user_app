@@ -75,9 +75,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       child: Scaffold(
         key: _scaffoldKey,
         appBar: ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()): AppBar(
-          backgroundColor: Theme.of(context).cardColor,
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).cardColor,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).primaryColor),
+            icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor),
             onPressed: () {
               splashProvider.setPageIndex(0);
               if (Navigator.canPop(context)) {
@@ -91,8 +91,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           ),
           title: Text(getTranslated('update_profile', context),
             style: poppinsMedium.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge!.color,
+              fontSize: Dimensions.fontSizeLarge,
+              color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor,
             )),
         ),
         body: ResponsiveHelper.isDesktop(context) ?  Consumer<ProfileProvider>(

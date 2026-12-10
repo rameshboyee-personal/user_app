@@ -153,6 +153,10 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<DateTime> getDeliveryDateList() {
+    return orderRepo!.getDeliveryDateList();
+  }
+
   List<String> getDateList() {
     return orderRepo!.getDateList();
   }
@@ -173,18 +177,24 @@ class OrderProvider extends ChangeNotifier {
     if(_allTimeSlots != null) {
       validateSlot(_allTimeSlots, index);
     }
-    _selectTimeSlot = index;
+    _selectTimeSlot = 0;
     notifyListeners();
   }
 
   void validateSlot(List<TimeSlotModel>? slots, int dateIndex) {
     _timeSlots = [];
-    if(dateIndex == 0) {
-      DateTime date = DateTime.now();
+    final List<DateTime> deliveryDates = getDeliveryDateList();
+    final DateTime now = DateTime.now();
+    final bool isToday = dateIndex >= 0 && dateIndex < deliveryDates.length &&
+        deliveryDates[dateIndex].year == now.year &&
+        deliveryDates[dateIndex].month == now.month &&
+        deliveryDates[dateIndex].day == now.day;
+
+    if(isToday) {
       for (var slot in slots!) {
         DateTime time = DateConverterHelper.stringTimeToDateTime(slot.endTime!).subtract(const Duration(/*hours: 1*/minutes: 30));
-        DateTime dateTime = DateTime(date.year, date.month, date.day, time.hour, time.minute, time.second);
-        if (dateTime.isAfter(DateTime.now())) {
+        DateTime dateTime = DateTime(now.year, now.month, now.day, time.hour, time.minute, time.second);
+        if (dateTime.isAfter(now)) {
           _timeSlots!.add(slot);
         }
       }

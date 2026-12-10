@@ -46,9 +46,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return CustomPopScopeHandelDeepLinkWidget(
       child: Scaffold(
         appBar: widget.fromMainScreen ? null : (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()): AppBar(
-          backgroundColor: Theme.of(context).cardColor,
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).cardColor,
           leading: IconButton(
-              icon: Image.asset(Images.moreIcon, color: Theme.of(context).primaryColor),
+              icon: Image.asset(Images.moreIcon, color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor),
               onPressed: () {
                 splashProvider.setPageIndex(0);
                 if (Navigator.canPop(context) && !ResponsiveHelper.isDesktop(context)) {
@@ -62,8 +62,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           title: Text(getTranslated('profile', context),
               style: poppinsMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge!.color,
+                fontSize: Dimensions.fontSizeLarge,
+                color: Theme.of(context).appBarTheme.foregroundColor ?? Theme.of(context).primaryColor,
               ),
           ),
         )) as PreferredSizeWidget?,

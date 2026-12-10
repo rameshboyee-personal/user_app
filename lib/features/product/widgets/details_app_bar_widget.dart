@@ -41,9 +41,12 @@ class DetailsAppBarWidgetState extends State<DetailsAppBarWidget> with SingleTic
         }
       });
 
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final Color fgColor = Theme.of(context).appBarTheme.foregroundColor ?? (isDarkTheme ? const Color(0xFFFFFDF7) : Theme.of(context).primaryColor);
+
     return AppBar(
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).textTheme.bodyLarge!.color, size: 20),
+        icon: Icon(Icons.arrow_back_ios, color: fgColor, size: 20),
         onPressed: () {
           if (Navigator.canPop(context)) {
             Navigator.pop(context);
@@ -56,10 +59,9 @@ class DetailsAppBarWidgetState extends State<DetailsAppBarWidget> with SingleTic
 
         },
       ),
-      elevation: 1,
-      shadowColor: Colors.grey.withValues(alpha: 0.3),
-      backgroundColor: Theme.of(context).cardColor,
-      title: Text(widget.title!, style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color)),
+      elevation: 0,
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).cardColor,
+      title: Text(widget.title!, style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: fgColor)),
       centerTitle: true,
       actions: [AnimatedBuilder(
         animation: offsetAnimation,
@@ -68,7 +70,7 @@ class DetailsAppBarWidgetState extends State<DetailsAppBarWidget> with SingleTic
             padding: EdgeInsets.only(left: offsetAnimation.value + 15.0, right: 15.0 - offsetAnimation.value),
             child: IconButton(
               icon: Stack(clipBehavior: Clip.none, children: [
-                Icon(Icons.shopping_cart, color: Theme.of(context).disabledColor.withValues(alpha: 0.3), size: 30),
+                Icon(Icons.shopping_cart, color: fgColor, size: 30),
                 Positioned(
                   top: -7, right: -2,
                   child: Container(

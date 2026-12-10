@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_grocery/utill/app_constants.dart';
 
 ThemeData light = ThemeData(
@@ -25,6 +26,18 @@ ThemeData light = ThemeData(
   }),
   popupMenuTheme: const PopupMenuThemeData(color: Colors.white, surfaceTintColor: Colors.white),
   dialogTheme: const DialogThemeData(surfaceTintColor: Colors.white),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFFFED615),
+    foregroundColor: Color(0xFF006B6B),
+    elevation: 0,
+    iconTheme: IconThemeData(color: Color(0xFF006B6B)),
+    titleTextStyle: TextStyle(color: Color(0xFF006B6B), fontSize: 18, fontWeight: FontWeight.w500),
+    systemOverlayStyle: SystemUiOverlayStyle(
+      statusBarColor: Color(0xFFFED615),
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
+  ),
   colorScheme: const ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xFF006B6B), // Deep Teal

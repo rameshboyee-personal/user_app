@@ -17,6 +17,10 @@ class DateConverterHelper {
     return DateFormat('yyyy-MM-dd').format(dateTime);
   }
 
+  static String deliveryDayDate(DateTime dateTime) {
+    return DateFormat('EEEE (dd MMM)').format(dateTime);
+  }
+
   static DateTime convertStringToDatetime(String dateTime) {
     return DateFormat("yyyy-MM-ddTHH:mm:ss.SSS").parse(dateTime, true);
   }
