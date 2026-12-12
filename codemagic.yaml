@@ -1,23 +1,17 @@
 
 workflows:
   seawala-ios:
-    name: seawala_distribution
+    name: Seawala iOS Release
     max_build_duration: 120
     instance_type: mac_mini_m2
 
     environment:
+      flutter: stable
+      xcode: latest
+
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.seawala.store
-
-      vars:
-        BUNDLE_ID: com.seawala.store
-        APP_STORE_CONNECT_ISSUER_ID: $APP_STORE_CONNECT_ISSUER_ID
-        APP_STORE_CONNECT_KEY_IDENTIFIER: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        APP_STORE_CONNECT_PRIVATE_KEY: $APP_STORE_CONNECT_PRIVATE_KEY
-
-      flutter: stable
-      xcode: latest
 
     integrations:
       app_store_connect: Codemagic-Seawala
