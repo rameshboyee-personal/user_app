@@ -40,7 +40,7 @@ workflows:
           xcode-project build-ipa \
             --workspace "$CM_BUILD_DIR/ios/Runner.xcworkspace" \
             --scheme Runner \
-            --xcargs="SWIFT_ENABLE_EXPLICIT_MODULES=NO"
+            --archive-xcargs="SWIFT_ENABLE_EXPLICIT_MODULES=NO"
 
     artifacts:
       - build/ios/ipa/*.ipa
