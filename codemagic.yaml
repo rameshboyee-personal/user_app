@@ -14,7 +14,7 @@ workflows:
         bundle_identifier: com.seawala.store
 
     integrations:
-      app_store_connect: Codemagic-Seawala
+      app_store_connect: codemagic-seawala
 
     scripts:
       - name: Get Flutter packages
