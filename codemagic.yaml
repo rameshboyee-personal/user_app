@@ -37,6 +37,7 @@ workflows:
 
       - name: Build iOS IPA
         script: |
+          flutter config --no-enable-swift-package-manager
           flutter build ipa --release \
             --export-options-plist=/Users/builder/export_options.plist
 
