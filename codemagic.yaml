@@ -1,7 +1,7 @@
 
 workflows:
   seawala-ios:
-    name: Seawala iOS Release
+    name: seawala_distribution
     max_build_duration: 120
     instance_type: mac_mini_m2
 
