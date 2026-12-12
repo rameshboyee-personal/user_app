@@ -18,11 +18,19 @@ workflows:
         bundle_identifier: com.seawala.store
 
     scripts:
+      - name: Check build environment
+        script: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
       - name: Get Flutter packages
         script: flutter pub get
 
       - name: Install CocoaPods dependencies
-        script: find . -name "Podfile" -execdir pod install \;
+        script: |
+          cd ios
+          pod install
 
       - name: Apply iOS code signing
         script: xcode-project use-profiles
