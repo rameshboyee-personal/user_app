@@ -680,5 +680,6 @@
   "file_size": "ফাইলের আকার",
   "exceeds_maximum_allowed_size": "সর্বোচ্চ অনুমোদিত আকার অতিক্রম করে",
   "failed_to_validate_file_size": "ফাইলের আকার যাচাই করতে ব্যর্থ",
-  "total_files_size": "মোট ফাইলের আকার"
+  "total_files_size": "মোট ফাইলের আকার",
+  "delivery_date": "ডেলিভারির তারিখ"
 }

@@ -109,10 +109,22 @@ class _LoginScreenState extends State<LoginScreen> {
             body: Stack(
               children: [
                 Positioned.fill(
-                  child: Image.asset(
-                    Images.otpBg,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
+                  child: Column(
+                    children: [
+                      Expanded(child: Container(color: const Color(0xFFFCD702))),
+                      Expanded(child: Container(color: const Color(0xFF06566B))),
+                    ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: SafeArea(
+                    bottom: false,
+                    child: Image.asset(
+                      Images.otpBg,
+                      width: double.infinity,
+                      fit: ResponsiveHelper.isDesktop(context) ? BoxFit.cover : BoxFit.fitWidth,
+                      alignment: Alignment.topCenter,
+                    ),
                   ),
                 ),
                 SafeArea(

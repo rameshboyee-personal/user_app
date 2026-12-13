@@ -702,5 +702,6 @@
   "file_size": "حجم الملف",
   "exceeds_maximum_allowed_size": "يتجاوز الحد الأقصى المسموح به",
   "failed_to_validate_file_size": "فشل التحقق من حجم الملف",
-  "total_files_size": "حجم الملفات الإجمالي"
+  "total_files_size": "حجم الملفات الإجمالي",
+  "delivery_date": "تاريخ التوصيل"
 }
