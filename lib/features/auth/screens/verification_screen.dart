@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
@@ -66,46 +67,128 @@ class _VerificationScreenState extends State<VerificationScreen> {
     }
     return CustomPopScopeHandelDeepLinkWidget(
       child: Scaffold(
+        extendBodyBehindAppBar: !ResponsiveHelper.isDesktop(context),
         backgroundColor: Theme.of(context).cardColor,
-        appBar: (ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()) : CustomAppBarWidget(
-          title: getTranslated('otp_verification', context),
-        )) as PreferredSizeWidget?,
-        body: SafeArea(child: CustomScrollView(slivers: [
-
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: !ResponsiveHelper.isMobile() ? size.height * 0.04 : 0,
+        appBar: (ResponsiveHelper.isDesktop(context)
+            ? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget())
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                leadingWidth: 40,
+                leading: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10, top: 8),
+                    child: InkWell(
+                      onTap: () {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        } else {
+                          RouteHelper.getMainRoute();
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(50),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFFE2E9EA).withValues(alpha: 0.8),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: Color(0xFF004B4B)),
+                      ),
+                    ),
+                  ),
+                ),
+              )) as PreferredSizeWidget?,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                Images.otpBg,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
             ),
-          ),
+            SafeArea(child: CustomScrollView(slivers: [
 
-          SliverToBoxAdapter(child: Center(child: SizedBox(
-            // /width: Dimensions.webScreenWidth,
-            child: Consumer<VerificationProvider>(builder: (context, verificationProvider, child) => Container(
-              width: !ResponsiveHelper.isMobile() ? 450 : width,
-              padding: !ResponsiveHelper.isMobile() ? const EdgeInsets.all(Dimensions.paddingSizeDefault) : null,
-              margin: !ResponsiveHelper.isMobile() ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge) : null,
-              decoration: !ResponsiveHelper.isMobile() ? BoxDecoration(
-                color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(10),
-                boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 5, spreadRadius: 1)],
-              ) : null,
-              child: Column(children: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: ResponsiveHelper.isDesktop(context)
+                  ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge)
+                  : const EdgeInsets.fromLTRB(28, 16, 28, 32),
+              child: Align(
+                alignment: ResponsiveHelper.isDesktop(context) ? Alignment.center : Alignment.bottomCenter,
+                child: SizedBox(
+                  child: Consumer<VerificationProvider>(builder: (context, verificationProvider, child) => Container(
+                    width: !ResponsiveHelper.isMobile() ? 450 : (width > 420 ? 380 : width),
+                    margin: !ResponsiveHelper.isMobile() ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge) : null,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.14),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeLarge : 18,
+                            vertical: 18,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: Theme.of(context).brightness == Brightness.dark
+                                  ? [
+                                      Theme.of(context).cardColor.withValues(alpha: 0.85),
+                                      Theme.of(context).cardColor.withValues(alpha: 0.72),
+                                    ]
+                                  : [
+                                      Colors.white.withValues(alpha: 0.76),
+                                      Colors.white.withValues(alpha: 0.56),
+                                    ],
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.65),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
 
-                const SizedBox(height: 55),
+                      Image.asset(
+                        isPhone ? Images.phoneVerificationBackgroundIcon : Images.emailVerificationBackgroundIcon,
+                        width: 64, height: 64,
+                      ),
+                      const SizedBox(height: 12),
 
-                Image.asset(
-                  isPhone ? Images.phoneVerificationBackgroundIcon : Images.emailVerificationBackgroundIcon,
-                  width: 142, height: 142,
-                  //color: Theme.of(context).primaryColor,
-                ),
-                const SizedBox(height: 40),
-
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 50),
-                  child: Center(child: Text(
-                    '${getTranslated('we_have_sent_verification_code', context)} ${widget.userInput.substring(0, 6)}****${widget.userInput.substring(widget.userInput.length - 3)}',
-                    textAlign: TextAlign.center,
-                    style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-                  )),
-                ),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Center(child: Text(
+                          '${getTranslated('we_have_sent_verification_code', context)} ${widget.userInput.substring(0, 6)}****${widget.userInput.substring(widget.userInput.length - 3)}',
+                          textAlign: TextAlign.center,
+                          style: poppinsRegular.copyWith(color: Theme.of(context).textTheme.bodyMedium?.color),
+                        )),
+                      ),
 
                 if((AppMode.demo == AppConstants.appMode && !isFirebaseOTP) || verificationProvider.isStaticOtp)
                   Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -115,7 +198,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   ),
 
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.height * 0.04, vertical: Dimensions.paddingSizeDefault),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Dimensions.paddingSizeDefault),
                   child: PinCodeTextField(
                     controller: inputPinTextController,
                     length: 6,
@@ -126,8 +209,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       animationType: AnimationType.fade,
                       pinTheme: PinTheme(
                         shape: PinCodeFieldShape.box,
-                        fieldHeight: 50,
-                        fieldWidth: 40,
+                        fieldHeight: 46,
+                        fieldWidth: 38,
                         borderWidth: 1,
                         borderRadius: BorderRadius.circular(10),
                         selectedColor: Theme.of(context).primaryColor.withValues(alpha: .2),
@@ -160,11 +243,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       seconds = duration.inSeconds - (24 * days * 60 * 60) - (hours * 60 * 60) - (minutes * 60);
 
                       return Column(children: [
-                        Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, runSpacing: 2, children: [
                           Text(getTranslated('did_not_receive_the_code', context), style: poppinsMedium.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: .6),
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: .75),
                           )),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
 
                           verificationProvider.resendLoadingStatus ? CustomLoaderWidget(
                             color: Theme.of(context).primaryColor,
@@ -228,7 +311,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             ),
                           ],
                         ) ,
-                        const SizedBox(height: 48),
+                        const SizedBox(height: 16),
 
                         (verificationProvider.isEnableVerificationCode && !verificationProvider.resendLoadingStatus) ? Padding(
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
@@ -332,18 +415,23 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             },
                           )),
                         ) : const SizedBox.shrink(),
-                        const SizedBox(height: 48),
+                        const SizedBox(height: 12),
 
                       ]);
                     }
                   ),
                 ],
               ),
+                        ),
+                      ),
+                    ),
             )),
-          ))),
+          )))),
 
           const FooterWebWidget(footerType: FooterType.sliver),
         ])),
+          ],
+        ),
       ),
     );
   }

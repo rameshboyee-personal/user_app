@@ -32,6 +32,7 @@ import 'package:flutter_grocery/helper/date_converter_helper.dart';
 import 'package:flutter_grocery/helper/price_converter_helper.dart';
 import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
+import 'package:flutter_grocery/utill/color_resources.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/images.dart';
 import 'package:flutter_grocery/utill/styles.dart';
@@ -358,20 +359,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ? Alignment.topLeft : Alignment.topRight,
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeDefault),
-                              child: Row(children: [
-                                Text(getTranslated('preference_time', context), style: poppinsMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeLarge,
-                                )),
-                                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                Tooltip(
-                                  triggerMode: ResponsiveHelper.isDesktop(context) ? null : TooltipTriggerMode.tap,
-                                  message: getTranslated('select_your_preference_time', context),
-                                  child: Icon(Icons.info_outline, color: Theme.of(context).disabledColor, size: Dimensions.paddingSizeLarge),
-                                ),
-
-                              ]),
+                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+                              child: Text(
+                                getTranslated('delivery_date', context),
+                                style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+                              ),
                             ),
 
                             CustomSingleChildListWidget(
@@ -413,55 +405,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             ),
                             const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                            orderProvider.timeSlots == null ? CustomLoaderWidget(color: Theme.of(context).primaryColor) : CustomSingleChildListWidget(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: orderProvider.timeSlots?.length ?? 0,
-                              itemBuilder: (index){
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                  child: InkWell(
-                                    hoverColor: Colors.transparent,
-                                    onTap: () => orderProvider.updateTimeSlot(index),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
-                                      alignment: Alignment.center,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault,
+                                  vertical: Dimensions.paddingSizeSmall,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
+                                  border: Border.all(
+                                    color: Theme.of(context).primaryColor.withValues(alpha: 0.25),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: orderProvider.selectTimeSlot == index
-                                            ? Theme.of(context).primaryColor
-                                            : Theme.of(context).cardColor,
-                                        borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
-                                        boxShadow: [BoxShadow(
-                                          color: Theme.of(context).shadowColor,
-                                          spreadRadius: .5, blurRadius: .5,
-                                        )],
-                                        border: Border.all(
-                                          color: orderProvider.selectTimeSlot == index
-                                              ? Theme.of(context).primaryColor
-                                              : Theme.of(context).disabledColor,
-                                        ),
+                                        color: ColorResources.headerYellow,
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Row(
+                                      child: const Icon(
+                                        Icons.access_time_rounded,
+                                        color: ColorResources.mainTextNavyBlack,
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Icon(Icons.history, color: orderProvider.selectTimeSlot == index ? Theme.of(context).cardColor : Theme.of(context).disabledColor, size: 20),
-                                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                          Text('${DateConverterHelper.stringToStringTime(orderProvider.timeSlots![index].startTime!, context)} '
-                                              '- ${DateConverterHelper.stringToStringTime(orderProvider.timeSlots![index].endTime!, context)}',
+                                          Text(
+                                            'Delivery Timing: 8:30 AM – 11:30 AM',
+                                            style: poppinsSemiBold.copyWith(
+                                              fontSize: Dimensions.fontSizeDefault,
+                                              color: Theme.of(context).primaryColor,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Note: Orders are delivered between 8:30 AM and 11:30 AM on your selected day.',
                                             style: poppinsRegular.copyWith(
-                                              fontSize: Dimensions.fontSizeLarge,
-                                              color: orderProvider.selectTimeSlot == index ? Theme.of(context).cardColor : Theme.of(context).disabledColor,
+                                              fontSize: Dimensions.fontSizeSmall,
+                                              color: Theme.of(context).textTheme.bodyMedium?.color,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  ],
+                                ),
+                              ),
                             ),
 
-
-                            const SizedBox(height: 20),
+                            const SizedBox(height: Dimensions.paddingSizeSmall),
                           ]),
                         ),
                       ),

@@ -120,6 +120,9 @@ class Images {
   static const String verifiedProfileIcon = 'assets/image/verified.png';
   static const String tooltipIcon = 'assets/image/tooltip_icon.png';
   static const String mapBg = 'assets/image/map-bg.png';
+  static const String otpBg = 'assets/image/otp_bg.jpg';
+  static const String faqIllustration = 'assets/image/faq_illustration.png';
+  static const String aboutIllustration = 'assets/image/about_illustration.png';
   static const String callIcon = 'assets/image/call_icon.png';
 
   //svg

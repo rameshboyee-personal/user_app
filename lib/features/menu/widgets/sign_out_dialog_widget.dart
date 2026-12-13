@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
 import 'package:flutter_grocery/features/auth/providers/auth_provider.dart';
@@ -39,18 +38,12 @@ class SignOutDialogWidget extends StatelessWidget {
 
              Expanded(child: InkWell(
                onTap: () async {
-                 auth.signOut().then((value) {
-                  if(context.mounted ) {
-                    showCustomSnackBarHelper(getTranslated('logout_successful', context), isError: false);
-
-
-                    if(ResponsiveHelper.isWeb()) {
-                      RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
-                    }else {
-                      RouteHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
-                    }
-                  }
-                });
+                 await auth.signOut();
+                 if (context.mounted) {
+                   Navigator.of(context, rootNavigator: true).pop();
+                   showCustomSnackBarHelper(getTranslated('logout_successful', context), isError: false);
+                   RouteHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
+                 }
                },
                 child: Container(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),

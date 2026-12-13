@@ -7,10 +7,14 @@ import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/localization/app_localization.dart';
 import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
+import 'package:flutter_grocery/utill/images.dart';
 import 'package:flutter_grocery/utill/styles.dart';
 import 'package:flutter_grocery/common/widgets/app_bar_base_widget.dart';
 import 'package:flutter_grocery/common/widgets/footer_web_widget.dart';
 import 'package:flutter_grocery/common/widgets/web_app_bar_widget.dart';
+import 'package:flutter_grocery/features/html/data/seawala_docs_data.dart';
+import 'package:flutter_grocery/features/html/widgets/faq_expandable_widget.dart';
+import 'package:flutter_grocery/features/html/widgets/policy_document_widget.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -65,10 +69,12 @@ class HtmlViewerScreen extends StatelessWidget {
     }
 
 
+    final bool isCustomDocument = htmlType == HtmlType.faq ||
+        htmlType == HtmlType.aboutUs ||
+        htmlType == HtmlType.privacyPolicy ||
+        htmlType == HtmlType.termsAndCondition;
+
     if(data.isNotEmpty) {
-      if (htmlType == HtmlType.faq) {
-        data = _formatFaqHtml(data);
-      }
       data = data.replaceAll('href=', 'target="_blank" href=');
     }
 
@@ -93,28 +99,22 @@ class HtmlViewerScreen extends StatelessWidget {
                   ResponsiveHelper.isDesktop(context)
                       ? Text(appBarText.tr, style: poppinsBold.copyWith(fontSize: 28,color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6)))
                       : const SizedBox.shrink(),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  SizedBox(
-                    height: ResponsiveHelper.isMobilePhone() ? 50 : 100, width: Dimensions.webScreenWidth,
-                    child: ClipRRect(borderRadius: BorderRadius.circular(
-                        Dimensions.paddingSizeSmall), child: CustomImageWidget(image: imageUrl),
+                  if (!isCustomDocument) ...[
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                    SizedBox(
+                      height: ResponsiveHelper.isMobilePhone() ? 50 : 100, width: Dimensions.webScreenWidth,
+                      child: ClipRRect(borderRadius: BorderRadius.circular(
+                          Dimensions.paddingSizeSmall), child: CustomImageWidget(image: imageUrl),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                  ],
 
                   Padding(
                     padding: ResponsiveHelper.isDesktop(context)
                         ? const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,vertical: Dimensions.paddingSizeSmall)
-                        : const EdgeInsets.all(0.0),
-                    child: HtmlWidget(
-                      data,
-                      key: Key(htmlType.toString()),
-                      textStyle: poppinsRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                      onTapUrl: (String url){
-                        return launchUrlString(url);
-                      },
-                    ),
+                        : const EdgeInsets.all(4.0),
+                    child: _buildDocumentBody(data),
                   ),
                 ]),
               ),
@@ -129,12 +129,43 @@ class HtmlViewerScreen extends StatelessWidget {
     );
   }
 
-  String _formatFaqHtml(String raw) {
-    String formatted = raw.replaceAll('\r\n', '\n').replaceAll('\n', '<br>');
-    formatted = formatted.replaceAllMapped(
-      RegExp(r'(?<!^)(?<!<br>)\s+(\d+\.\s+[A-Z])'),
-      (match) => '<br><br>${match.group(1)}',
-    );
-    return formatted;
+  Widget _buildDocumentBody(String data) {
+    switch (htmlType) {
+      case HtmlType.faq:
+        return const FaqExpandableWidget();
+      case HtmlType.aboutUs:
+        return const PolicyDocumentWidget(
+          title: 'About SeaWala',
+          subtitle: 'Bringing Nature’s Goodness to Your Table',
+          badgeText: 'Our Story',
+          illustration: Images.aboutIllustration,
+          sections: SeawalaDocsData.aboutSections,
+        );
+      case HtmlType.privacyPolicy:
+        return const PolicyDocumentWidget(
+          title: 'Privacy Policy',
+          subtitle: 'How SeaWala collects, uses, shares, stores, and protects your personal information.',
+          badgeText: SeawalaDocsData.effectiveDate,
+          sections: SeawalaDocsData.privacySections,
+        );
+      case HtmlType.termsAndCondition:
+        return const PolicyDocumentWidget(
+          title: 'Terms & Conditions',
+          subtitle: 'Terms governing your use of the SeaWala mobile application, website, and services.',
+          badgeText: SeawalaDocsData.effectiveDate,
+          sections: SeawalaDocsData.termsSections,
+        );
+      default:
+        return Builder(
+          builder: (context) => HtmlWidget(
+            data,
+            key: Key(htmlType.toString()),
+            textStyle: poppinsRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+            onTapUrl: (String url) {
+              return launchUrlString(url);
+            },
+          ),
+        );
+    }
   }
 }

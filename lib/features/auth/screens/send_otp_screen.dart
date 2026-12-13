@@ -80,8 +80,17 @@ class _SendOtpScreenState extends State<SendOtpScreen> {
             },
           ),
         ),
-        body: SafeArea(
-          child: Center(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                Images.otpBg,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
+            SafeArea(
+              child: Center(
             child: CustomScrollView(slivers: [
 
               SliverToBoxAdapter(child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -253,6 +262,7 @@ class _SendOtpScreenState extends State<SendOtpScreen> {
             ]),
           ),
         ),
+        ]),
       ),
     );
   }

@@ -87,6 +87,7 @@ flutter:
 
   assets:
     - assets/image/
+    - assets/image/otp_bg.jpg
     - assets/svg/
     - assets/language/
     - assets/video/
