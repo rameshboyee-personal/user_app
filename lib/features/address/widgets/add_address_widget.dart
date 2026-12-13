@@ -125,26 +125,35 @@ class AddAddressWidget extends StatelessWidget {
                 addressModel.id = address!.id;
                 addressModel.userId = address!.userId;
                 addressModel.method = 'put';
-                locationProvider.updateAddress(context, addressModel: addressModel, addressId: addressModel.id).then((value) {});
+                locationProvider.updateAddress(context, addressModel: addressModel, addressId: addressModel.id).then((value) {
+                  if (value.isSuccess) {
+                    showCustomSnackBarHelper(value.message ?? '', isError: false);
+                    if (fromCheckout && Navigator.canPop(Get.context!)) {
+                      Navigator.pop(Get.context!);
+                    } else {
+                      RouteHelper.getAddressListScreen(action: RouteAction.pushReplacement);
+                    }
+                  } else {
+                    showCustomSnackBarHelper(value.message ?? '');
+                  }
+                });
               } else {
                 locationProvider.addAddress(addressModel, context).then((value) {
-
                   if (value.isSuccess) {
-                    // Navigator.pop(context);
                     if (fromCheckout) {
                       Provider.of<LocationProvider>(Get.context!, listen: false).initAddressList();
                       Provider.of<OrderProvider>(Get.context!, listen: false).setAddressIndex(-1);
+                      if (Navigator.canPop(Get.context!)) {
+                        Navigator.pop(Get.context!);
+                      } else {
+                        RouteHelper.getAddressListScreen(action: RouteAction.pushReplacement);
+                      }
                     } else {
-                      showCustomSnackBarHelper(value.message?? '', isError: false);
-                    }
-                    if(Navigator.canPop(Get.context!)){
-                      Navigator.pop(Get.context!);
-                    }else{
-                      Provider.of<SplashProvider>(Get.context!).setPageIndex(0);
-                      RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
+                      showCustomSnackBarHelper(value.message ?? '', isError: false);
+                      RouteHelper.getAddressListScreen(action: RouteAction.pushReplacement);
                     }
                   } else {
-                    showCustomSnackBarHelper(value.message!);
+                    showCustomSnackBarHelper(value.message ?? '');
                   }
                 });
               }

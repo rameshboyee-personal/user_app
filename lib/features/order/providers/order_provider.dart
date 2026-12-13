@@ -163,6 +163,7 @@ class OrderProvider extends ChangeNotifier {
 
   int _selectDateSlot = 0;
   int _selectTimeSlot = 0;
+  DateTime? _selectedDeliveryDate;
 
   int get selectDateSlot => _selectDateSlot;
   int get selectTimeSlot => _selectTimeSlot;
@@ -173,12 +174,40 @@ class OrderProvider extends ChangeNotifier {
   }
 
   void updateDateSlot(int index) {
-    _selectDateSlot = index;
+    final List<DateTime> deliveryDates = getDeliveryDateList();
+    _selectDateSlot = (index >= 0 && index < deliveryDates.length) ? index : 0;
+    _selectedDeliveryDate = deliveryDates.isNotEmpty ? deliveryDates[_selectDateSlot] : null;
     if(_allTimeSlots != null) {
-      validateSlot(_allTimeSlots, index);
+      validateSlot(_allTimeSlots, _selectDateSlot);
     }
     _selectTimeSlot = 0;
     notifyListeners();
+  }
+
+  /// Checks whether the previously selected delivery date is still eligible
+  /// under the 8:00 AM IST cut-off. If it expired while on checkout, resets to
+  /// the next eligible date and returns false.
+  bool ensureValidDeliveryDate() {
+    final List<DateTime> deliveryDates = getDeliveryDateList();
+    if (_selectedDeliveryDate != null && deliveryDates.isNotEmpty) {
+      final bool stillValid = deliveryDates.any((d) =>
+          d.year == _selectedDeliveryDate!.year &&
+          d.month == _selectedDeliveryDate!.month &&
+          d.day == _selectedDeliveryDate!.day);
+      if (!stillValid) {
+        _selectDateSlot = 0;
+        _selectedDeliveryDate = deliveryDates.first;
+        notifyListeners();
+        return false;
+      }
+    }
+    if (_selectDateSlot >= deliveryDates.length) {
+      _selectDateSlot = 0;
+    }
+    if (deliveryDates.isNotEmpty) {
+      _selectedDeliveryDate = deliveryDates[_selectDateSlot];
+    }
+    return true;
   }
 
   void validateSlot(List<TimeSlotModel>? slots, int dateIndex) {

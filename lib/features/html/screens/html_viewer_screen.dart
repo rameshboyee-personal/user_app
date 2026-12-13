@@ -146,6 +146,7 @@ class HtmlViewerScreen extends StatelessWidget {
           title: 'Privacy Policy',
           subtitle: 'How SeaWala collects, uses, shares, stores, and protects your personal information.',
           badgeText: SeawalaDocsData.effectiveDate,
+          illustration: Images.privacyIllustration,
           sections: SeawalaDocsData.privacySections,
         );
       case HtmlType.termsAndCondition:
@@ -153,6 +154,7 @@ class HtmlViewerScreen extends StatelessWidget {
           title: 'Terms & Conditions',
           subtitle: 'Terms governing your use of the SeaWala mobile application, website, and services.',
           badgeText: SeawalaDocsData.effectiveDate,
+          illustration: Images.termsIllustration,
           sections: SeawalaDocsData.termsSections,
         );
       default:

@@ -123,6 +123,8 @@ class Images {
   static const String otpBg = 'assets/image/otp_bg.jpg';
   static const String faqIllustration = 'assets/image/faq_illustration.png';
   static const String aboutIllustration = 'assets/image/about_illustration.png';
+  static const String privacyIllustration = 'assets/image/privacy_illustration.png';
+  static const String termsIllustration = 'assets/image/terms_illustration.png';
   static const String callIcon = 'assets/image/call_icon.png';
 
   //svg

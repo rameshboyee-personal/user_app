@@ -91,16 +91,31 @@ class OrderRepo {
     }
   }
 
-  List<DateTime> getDeliveryDateList() {
-    final DateTime now = DateTime.now();
+  static const Duration istOffset = Duration(hours: 5, minutes: 30);
+
+  /// Returns the current wall-clock time in Indian Standard Time (IST, UTC+05:30)
+  /// regardless of the device's local timezone.
+  static DateTime nowInIst() {
+    return DateTime.now().toUtc().add(istOffset);
+  }
+
+  List<DateTime> getDeliveryDateList({DateTime? referenceNow}) {
+    final DateTime now = referenceNow != null
+        ? (referenceNow.isUtc ? referenceNow.add(istOffset) : referenceNow)
+        : nowInIst();
     final DateTime today = DateTime(now.year, now.month, now.day);
+    final List<DateTime> dates = [];
 
-    int daysUntil(int targetWeekday) => (targetWeekday - today.weekday + 7) % 7;
-
-    final List<DateTime> dates = [
-      today.add(Duration(days: daysUntil(DateTime.sunday))),
-      today.add(Duration(days: daysUntil(DateTime.wednesday))),
-    ]..sort((a, b) => a.compareTo(b));
+    for (int offset = 0; offset <= 21 && dates.length < 2; offset++) {
+      final DateTime candidate = today.add(Duration(days: offset));
+      if (candidate.weekday == DateTime.wednesday || candidate.weekday == DateTime.sunday) {
+        // Cut-off is 8:00 AM IST on the day before delivery (Tuesday 8:00 AM IST for Wednesday, Saturday 8:00 AM IST for Sunday)
+        final DateTime cutoff = DateTime(candidate.year, candidate.month, candidate.day - 1, 8, 0);
+        if (now.isBefore(cutoff)) {
+          dates.add(candidate);
+        }
+      }
+    }
 
     return dates;
   }

@@ -140,7 +140,10 @@ class PlaceOrderButtonWidget extends StatelessWidget {
               else if((orderProvider.selectedPaymentMethod == null ? (orderProvider.selectedOfflineValue == null) : orderProvider.selectedPaymentMethod == null )){
                 //showCustomSnackBarHelper(getTranslated('add_a_payment_method', context));
                 ResponsiveHelper().showDialogOrBottomSheet(context,  PaymentMethodBottomSheetWidget(totalPrice: total + (weight ?? 0)), isScrollControlled: true);
-              }   else if (orderProvider.timeSlots == null || orderProvider.timeSlots!.isEmpty) {
+              } else if (!orderProvider.ensureValidDeliveryDate()) {
+                showCustomSnackBarHelper('Booking cut-off (8:00 AM IST) has passed for the selected date. Please review the updated delivery date.', isError: true);
+
+              } else if (orderProvider.timeSlots == null || orderProvider.timeSlots!.isEmpty) {
                 showCustomSnackBarHelper(getTranslated('select_a_time', context),isError: true);
 
               } else if (!isSelfPickup && isKmWiseCharge && orderProvider.distance == -1) {

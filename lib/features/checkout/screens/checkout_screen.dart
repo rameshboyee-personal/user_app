@@ -448,7 +448,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            'Note: Orders are delivered between 8:30 AM and 11:30 AM on your selected day.',
+                                            'Note: Orders are delivered between 8:30 AM and 11:30 AM on your selected day.\nCut-off: Tue 8:00 AM (for Wed) • Sat 8:00 AM (for Sun).',
                                             style: poppinsRegular.copyWith(
                                               fontSize: Dimensions.fontSizeSmall,
                                               color: Theme.of(context).textTheme.bodyMedium?.color,
