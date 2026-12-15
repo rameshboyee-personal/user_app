@@ -89,6 +89,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return LatLng(lat, lng);
       }
     }
+    if (_currentCustomerLatLng != null) {
+      return _currentCustomerLatLng!;
+    }
     if (_branches != null && _branches!.isNotEmpty) {
       final branch = _branches![orderProvider.branchIndex.clamp(0, _branches!.length - 1)];
       final double? lat = double.tryParse(branch.latitude ?? '');
