@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/app_version_widget.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
 import 'package:flutter_grocery/common/widgets/custom_app_bar_widget.dart';
@@ -260,6 +261,13 @@ class _SendOtpScreenState extends State<SendOtpScreen> {
                   SizedBox(height: size.width * 0.02),
 
               ]))),
+
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeDefault),
+                  child: Center(child: AppVersionWidget(color: Colors.white70)),
+                ),
+              ),
 
               if(ResponsiveHelper.isDesktop(context)) const SliverFillRemaining(
                 hasScrollBody: false,

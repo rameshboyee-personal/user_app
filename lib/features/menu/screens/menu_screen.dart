@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/app_version_widget.dart';
 import 'package:flutter_grocery/common/providers/localization_provider.dart';
 import 'package:flutter_grocery/common/widgets/custom_asset_image_widget.dart';
 import 'package:flutter_grocery/features/menu/domain/models/custom_drawer_controller_model.dart';
@@ -216,6 +217,10 @@ class MenuWidget extends StatelessWidget {
                                 : Theme.of(context).canvasColor,
                           ),
                         ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                        child: Center(child: AppVersionWidget(color: Colors.white70)),
                       ),
                     ]);
                   },

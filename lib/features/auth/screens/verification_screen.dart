@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/app_version_widget.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
 import 'package:flutter_grocery/common/enums/app_mode_enum.dart';
@@ -432,6 +433,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       ]);
                     }
                   ),
+                  const SizedBox(height: 8),
+                  const Center(child: AppVersionWidget(color: Colors.black54)),
                 ],
               ),
                         ),

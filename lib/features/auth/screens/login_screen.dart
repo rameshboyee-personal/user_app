@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/app_version_widget.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
 import 'package:flutter_grocery/common/widgets/custom_pop_scope_widget.dart';
@@ -333,6 +334,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ],
 
                                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                                const Center(child: AppVersionWidget(color: Colors.black54)),
                               ],
                             ),
                           ),
