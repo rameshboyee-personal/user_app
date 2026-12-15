@@ -129,11 +129,15 @@ class PlaceOrderButtonWidget extends StatelessWidget {
                 showCustomSnackBarHelper(getTranslated('input_your_data_properly', context),isError: true);
 
               }else if (!isSelfPickup && orderProvider.addressIndex == -1) {
-                // showCustomSnackBarHelper(getTranslated('select_delivery_address', context),isError: true);
-
-                showDialog(context: context, builder: (_)=> const AddAddressDialogWidget());
-
-              } else if((CheckOutHelper.getDeliveryChargeType() == DeliveryChargeType.area.name) && (orderProvider.selectedAreaID == null) && !isSelfPickup){
+                final LocationProvider locationProvider = Provider.of<LocationProvider>(context, listen: false);
+                if (locationProvider.addressList != null && locationProvider.addressList!.isNotEmpty) {
+                  orderProvider.setAddressIndex(0, notify: false);
+                } else {
+                  showDialog(context: context, builder: (_)=> const AddAddressDialogWidget());
+                  return;
+                }
+              }
+              if((CheckOutHelper.getDeliveryChargeType() == DeliveryChargeType.area.name) && (orderProvider.selectedAreaID == null) && !isSelfPickup){
                 await scrollController?.animateTo(0, duration: const Duration(milliseconds: 100), curve: Curves.ease);
                 _openDropdown();
               }
