@@ -128,6 +128,10 @@ class CategoryProvider extends ChangeNotifier  {
 
   void initCategoryProductList(String id, int offset) async {
     _hasData = true;
+    if (offset == 1) {
+      _subCategoryProductList = null;
+      notifyListeners();
+    }
     ApiResponseModel apiResponse = await productRepo.getBrandOrCategoryProductList(id, offset);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       

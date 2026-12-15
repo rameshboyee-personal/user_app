@@ -85,7 +85,9 @@ class HtmlViewerScreen extends StatelessWidget {
             : ResponsiveHelper.isMobilePhone() ? null : AppBarBaseWidget(
           title: appBarText.tr,
         )) as PreferredSizeWidget?,
-        body: SingleChildScrollView(child: Column(children: [
+        body: SingleChildScrollView(
+          key: ValueKey<HtmlType>(htmlType),
+          child: Column(children: [
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: ResponsiveHelper.isDesktop(context)
                 ? MediaQuery.of(context).size.height - 400 : MediaQuery.of(context).size.height),
@@ -93,6 +95,7 @@ class HtmlViewerScreen extends StatelessWidget {
               width: 1170,
               color: Theme.of(context).canvasColor,
               child:  SingleChildScrollView(
+                key: ValueKey<String>('inner_$htmlType'),
                 padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                 physics: const BouncingScrollPhysics(),
                 child: Column(children: [

@@ -257,8 +257,21 @@ class PaymentMethodView extends StatelessWidget {
           padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
           itemBuilder: (context, index){
 
-            bool isSelected = paymentList[index].getWayTitle == selectedPaymentMethod;
+            final String rawWay = paymentList[index].getWay ?? '';
+            final String methodTitle = (paymentList[index].getWayTitle?.isNotEmpty ?? false)
+                ? paymentList[index].getWayTitle!
+                : (rawWay.toLowerCase().contains('razor')
+                    ? 'Razorpay'
+                    : (rawWay.isNotEmpty
+                        ? '${rawWay[0].toUpperCase()}${rawWay.substring(1).replaceAll('_', ' ')}'
+                        : 'Online Payment'));
+            bool isSelected = (paymentList[index].getWayTitle ?? paymentList[index].getWay) == selectedPaymentMethod;
             bool isOffline = paymentList[index].type == 'offline';
+
+            final String? gatewayBaseUrl = splashProvider.configModel?.baseUrls?.getWayImageUrl;
+            final String gatewayImageUrl = (gatewayBaseUrl != null && gatewayBaseUrl.isNotEmpty)
+                ? '$gatewayBaseUrl/${paymentList[index].getWayImage ?? ''}'
+                : '${AppConstants.baseUrl}/storage/app/public/payment_modules/gateway_image/${paymentList[index].getWayImage ?? ''}';
 
             return Opacity(
               opacity: (isOffline && hideOffline) || (!isOffline && hideDigital) ? 0.4 : 1,
@@ -277,15 +290,29 @@ class PaymentMethodView extends StatelessWidget {
                       Row( children: [
                         isOffline ? Image.asset(
                           Images.offlinePayment,  height: Dimensions.paddingSizeLarge, fit: BoxFit.contain,
-                        ) : CustomImageWidget(
-                          height: Dimensions.paddingSizeLarge, fit: BoxFit.cover,
-                          image: '${splashProvider.configModel?.baseUrls?.getWayImageUrl}/${paymentList[index].getWayImage}',
+                        ) : ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.network(
+                            gatewayImageUrl,
+                            height: 26,
+                            width: 36,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: 26,
+                              width: 36,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Icon(Icons.credit_card_rounded, size: 18, color: Theme.of(context).primaryColor),
+                            ),
+                          ),
                         ),
                         const SizedBox(width: Dimensions.paddingSizeDefault),
 
                         Text(
-                          isOffline ? getTranslated('pay_offline', context) : paymentList[index].getWayTitle ?? '',
-                          style: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                          isOffline ? getTranslated('pay_offline', context) : methodTitle,
+                          style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
                         ),
                         const SizedBox(width: Dimensions.paddingSizeSmall),
 

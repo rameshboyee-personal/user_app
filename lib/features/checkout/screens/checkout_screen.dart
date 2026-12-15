@@ -20,6 +20,7 @@ import 'package:flutter_grocery/features/address/domain/models/address_model.dar
 import 'package:flutter_grocery/features/address/providers/location_provider.dart';
 import 'package:flutter_grocery/features/auth/providers/auth_provider.dart';
 import 'package:flutter_grocery/features/checkout/domain/models/check_out_model.dart';
+import 'package:flutter_grocery/features/checkout/widgets/add_address_dialog.dart';
 import 'package:flutter_grocery/features/checkout/widgets/delivery_address_widget.dart';
 import 'package:flutter_grocery/features/checkout/widgets/details_widget.dart';
 import 'package:flutter_grocery/features/checkout/widgets/place_order_button_widget.dart';
@@ -65,10 +66,37 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   List<Branches>? _branches = [];
   bool _loading = true;
   Set<Marker> _markers = HashSet<Marker>();
+  Set<Polyline> _polylines = HashSet<Polyline>();
   late bool _isLoggedIn;
   List<PaymentMethod> _activePaymentList = [];
   late bool selfPickup;
 
+
+  LatLng? _currentCustomerLatLng;
+
+  LatLng _getMapTargetLatLng(OrderProvider orderProvider, LocationProvider locationProvider) {
+    final addresses = locationProvider.addressList;
+    if (addresses != null && addresses.isNotEmpty) {
+      final int idx = (orderProvider.addressIndex >= 0 && orderProvider.addressIndex < addresses.length)
+          ? orderProvider.addressIndex
+          : 0;
+      final addr = addresses[idx];
+      final double? lat = double.tryParse(addr.latitude ?? '');
+      final double? lng = double.tryParse(addr.longitude ?? '');
+      if (lat != null && lng != null) {
+        return LatLng(lat, lng);
+      }
+    }
+    if (_branches != null && _branches!.isNotEmpty) {
+      final branch = _branches![orderProvider.branchIndex.clamp(0, _branches!.length - 1)];
+      final double? lat = double.tryParse(branch.latitude ?? '');
+      final double? lng = double.tryParse(branch.longitude ?? '');
+      if (lat != null && lng != null) {
+        return LatLng(lat, lng);
+      }
+    }
+    return const LatLng(17.3850, 78.4867);
+  }
 
   @override
   void initState() {
@@ -123,98 +151,171 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   Center(child: SizedBox(width: Dimensions.webScreenWidth, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                      if (_branches!.isNotEmpty) Container(
+                      if (configModel.googleMapStatus ?? false) Container(
+                        height: 260,
                         margin: const EdgeInsets.symmetric(
                           horizontal: Dimensions.paddingSizeDefault,
                           vertical: Dimensions.paddingSizeSmall,
                         ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                          Padding(padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                            child: Text(getTranslated('select_branch', context), style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                          ),
-
-                          SizedBox(height: 50, child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: _branches!.length,
-                            itemBuilder: (context, index) {
-                              return Padding(
-                                padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                                child: InkWell(
-                                  onTap: () async {
-                                    try {
-                                      orderProvider.setBranchIndex(index);
-                                      orderProvider.setAreaID(isReload: true);
-                                      orderProvider.setDeliveryCharge(null);
-                                      CheckOutHelper.selectDeliveryAddressAuto(orderType: widget.orderType, isLoggedIn: (_isLoggedIn || CheckOutHelper.isGuestCheckout()));
-                                      double.parse(_branches![index].latitude!);
-
-                                      weightCharge = CheckOutHelper.weightChargeCalculation(widget.weight, splashProvider.deliveryInfoModelList?[orderProvider.branchIndex]);
-
-                                      CheckOutHelper.getDeliveryCharge(
-                                        freeDeliveryType: widget.freeDeliveryType,
-                                        orderAmount: widget.amount, distance: orderProvider.distance, discount: widget.discount ?? 0, configModel: configModel,
-                                      );
-
-
-                                      _setMarkers(index);
-                                      // ignore: empty_catches
-                                    }catch(e) {}
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: index == orderProvider.branchIndex ? Theme.of(context).primaryColor : Theme.of(context).canvasColor,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text(_branches![index].name!, maxLines: 1, overflow: TextOverflow.ellipsis, style: poppinsMedium.copyWith(
-                                      color: index == orderProvider.branchIndex ? Colors.white : Theme.of(context).textTheme.bodyLarge!.color,
-                                    )),
-                                  ),
-                                ),
-                              );
-                            },
-                          )),
-
-                          (configModel.googleMapStatus ?? false)? Container(
-                            height: 200,
-                            margin: const EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(top: 0, right: 0),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: Theme.of(context).cardColor,
-                              border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.3))
-                            ),
-                            child: Stack(children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
-                                child: GoogleMap(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: Theme.of(context).cardColor,
+                          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.3)),
+                        ),
+                        child: Stack(children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Consumer<LocationProvider>(
+                              builder: (context, locationProvider, _) {
+                                final LatLng target = _getMapTargetLatLng(orderProvider, locationProvider);
+                                return GoogleMap(
                                   minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
                                   mapType: MapType.normal,
-                                  initialCameraPosition: CameraPosition(target: LatLng(
-                                    double.parse(_branches![0].latitude!),
-                                    double.parse(_branches![0].longitude!),
-                                  ), zoom: 8),
+                                  initialCameraPosition: CameraPosition(target: target, zoom: 14),
                                   zoomControlsEnabled: true,
+                                  myLocationEnabled: true,
+                                  myLocationButtonEnabled: false,
                                   markers: _markers,
+                                  polylines: _polylines,
+                                  onTap: (LatLng tappedPoint) {
+                                    setState(() {
+                                      _currentCustomerLatLng = tappedPoint;
+                                    });
+                                    _setMarkers(orderProvider.branchIndex, customTitle: 'Selected Location');
+                                  },
                                   onMapCreated: (GoogleMapController controller) async {
                                     await Geolocator.requestPermission();
                                     _mapController = controller;
                                     _loading = false;
-                                    _setMarkers(0);
+                                    _setMarkers(orderProvider.branchIndex);
+                                    _locateCurrentCustomer(moveCamera: false);
                                   },
+                                );
+                              },
+                            ),
+                          ),
+                          // Top-right: Locate Me (current GPS) button
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: Material(
+                              color: Theme.of(context).cardColor,
+                              elevation: 3,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _locateCurrentCustomer(moveCamera: true),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Icon(
+                                    Icons.my_location_rounded,
+                                    size: 20,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
                                 ),
                               ),
-
-
-                              _loading ? Center(child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
-                              )) : const SizedBox(),
-                            ]),
-                          ): const SizedBox.shrink(),
+                            ),
+                          ),
+                          // Bottom-left: Change Location pill button
+                          Positioned(
+                            bottom: 12,
+                            left: 12,
+                            child: Material(
+                              color: Theme.of(context).primaryColor,
+                              elevation: 3,
+                              borderRadius: BorderRadius.circular(20),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (_) => const AddAddressDialogWidget(),
+                                  );
+                                  if (mounted) {
+                                    _currentCustomerLatLng = null;
+                                    _setMarkers(orderProvider.branchIndex);
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.edit_location_alt_rounded, size: 16, color: Colors.white),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Change Location',
+                                        style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Top-right: Locate Me (current GPS) button
+                          Positioned(
+                            top: 10,
+                            right: 10,
+                            child: Material(
+                              color: Theme.of(context).cardColor,
+                              elevation: 3,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _locateCurrentCustomer(moveCamera: true),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Icon(
+                                    Icons.my_location_rounded,
+                                    size: 20,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Bottom-left: Change Location pill button
+                          Positioned(
+                            bottom: 12,
+                            left: 12,
+                            child: Material(
+                              color: Theme.of(context).primaryColor,
+                              elevation: 3,
+                              borderRadius: BorderRadius.circular(20),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (_) => const AddAddressDialogWidget(),
+                                  );
+                                  if (mounted) {
+                                    _currentCustomerLatLng = null;
+                                    _setMarkers(orderProvider.branchIndex);
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.edit_location_alt_rounded, size: 16, color: Colors.white),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Change Location',
+                                        style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Colors.white),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          _loading ? Center(child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
+                          )) : const SizedBox(),
                         ]),
                       ),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -550,36 +651,178 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         lastOrderedAddress = await  locationProvider.getLastOrderedAddress();
       }
 
+      if (_branches != null && _branches!.isNotEmpty) {
+        int matchedBranchIndex = -1;
+        final AddressModel? candidateAddress = lastOrderedAddress ??
+            ((locationProvider.addressList?.isNotEmpty ?? false) ? locationProvider.addressList!.first : null);
+        if (candidateAddress != null) {
+          for (int i = 0; i < _branches!.length; i++) {
+            if (CheckOutHelper.isBranchAvailable(
+              branches: _branches!,
+              selectedBranch: _branches![i],
+              selectedAddress: candidateAddress,
+            )) {
+              matchedBranchIndex = i;
+              break;
+            }
+          }
+        }
+        if (matchedBranchIndex == -1 && _branches!.length > 1) {
+          final int hydIdx = _branches!.indexWhere((b) => (b.name ?? '').toLowerCase().contains('hyderabad'));
+          if (hydIdx != -1) {
+            matchedBranchIndex = hydIdx;
+          }
+        }
+        if (matchedBranchIndex != -1 && matchedBranchIndex != orderProvider.branchIndex) {
+          orderProvider.setBranchIndex(matchedBranchIndex);
+        }
+      }
+
       CheckOutHelper.selectDeliveryAddressAuto(orderType: widget.orderType, isLoggedIn: (_isLoggedIn || CheckOutHelper.isGuestCheckout()), lastAddress: lastOrderedAddress);
+      if (mounted) {
+        _setMarkers(orderProvider.branchIndex);
+      }
     }
     _activePaymentList = CheckOutHelper.getActivePaymentList(configModel: splashProvider.configModel!);
+    final List<PaymentMethod> onlinePayments = splashProvider.configModel?.activePaymentMethodList ?? [];
+    if (onlinePayments.isNotEmpty && orderProvider.selectedPaymentMethod == null) {
+      final PaymentMethod preferredMethod = onlinePayments.firstWhere(
+        (m) => (m.getWay ?? '').toLowerCase().contains('razor'),
+        orElse: () => onlinePayments.first,
+      );
+      orderProvider.savePaymentMethod(index: null, method: preferredMethod, isUpdate: true);
+    }
 
   }
 
 
-  void _setMarkers(int selectedIndex) async {
+  Future<void> _locateCurrentCustomer({bool moveCamera = true}) async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        return;
+      }
+      final Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      if (!mounted) return;
+      final LatLng customerPos = LatLng(position.latitude, position.longitude);
+      setState(() {
+        _currentCustomerLatLng = customerPos;
+      });
+      await _setMarkers(
+        Provider.of<OrderProvider>(context, listen: false).branchIndex,
+        focusTarget: moveCamera ? customerPos : null,
+      );
+    } catch (e) {
+      debugPrint('Locate customer error: $e');
+    }
+  }
 
-    final Uint8List bitmapDescriptor = await _convertAssetToUnit8List(Images.restaurantMarker, width:  50);
-    final Uint8List bitmapDescriptorUnSelect = await _convertAssetToUnit8List(Images.unselectedRestaurantMarker, width:  50);
-    // Marker
+  Future<Uint8List> _createRapidoCustomerPin() async {
+    const double size = 64;
+    final PictureRecorder recorder = PictureRecorder();
+    final Canvas canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, size, size));
+    const Offset center = Offset(size / 2, size / 2);
+
+    // Outer Rapido-style soft pulse halo
+    canvas.drawCircle(
+      center,
+      28,
+      Paint()..color = const Color(0xFF1A73E8).withValues(alpha: 0.22),
+    );
+    // Crisp white ring
+    canvas.drawCircle(
+      center,
+      16,
+      Paint()..color = Colors.white,
+    );
+    // Vibrant blue center dot
+    canvas.drawCircle(
+      center,
+      11,
+      Paint()..color = const Color(0xFF1A73E8),
+    );
+
+    final uiImage = await recorder.endRecording().toImage(size.toInt(), size.toInt());
+    final ByteData? byteData = await uiImage.toByteData(format: ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+
+  Future<void> _setMarkers(int selectedIndex, {String? customTitle, LatLng? focusTarget}) async {
+    final OrderProvider orderProvider = Provider.of<OrderProvider>(context, listen: false);
+    final LocationProvider locationProvider = Provider.of<LocationProvider>(context, listen: false);
+    final LatLng deliveryTarget = _getMapTargetLatLng(orderProvider, locationProvider);
+
+    final Uint8List deliveryPinBytes = await _convertAssetToUnit8List(Images.restaurantMarker, width: 50);
+    final Uint8List customerPinBytes = await _createRapidoCustomerPin();
+
+    final addresses = locationProvider.addressList;
+    String markerTitle = customTitle ?? 'Delivery Address';
+    String? markerSnippet;
+    if (customTitle == null && addresses != null && addresses.isNotEmpty) {
+      final int idx = (orderProvider.addressIndex >= 0 && orderProvider.addressIndex < addresses.length)
+          ? orderProvider.addressIndex
+          : 0;
+      markerTitle = addresses[idx].addressType ?? 'Delivery Address';
+      markerSnippet = addresses[idx].address;
+    }
+
     _markers = HashSet<Marker>();
-    for(int index=0; index<_branches!.length; index++) {
+    _markers.add(Marker(
+      markerId: const MarkerId('selected_address'),
+      position: deliveryTarget,
+      infoWindow: InfoWindow(title: markerTitle, snippet: markerSnippet),
+      icon: BitmapDescriptor.bytes(deliveryPinBytes),
+    ));
+
+    _polylines = HashSet<Polyline>();
+    if (_currentCustomerLatLng != null) {
       _markers.add(Marker(
-        markerId: MarkerId('branch_$index'),
-        position: LatLng(double.tryParse(_branches![index].latitude!)!, double.tryParse(_branches![index].longitude!)!),
-        infoWindow: InfoWindow(title: _branches![index].name, snippet: _branches![index].address),
-        icon: BitmapDescriptor.bytes(selectedIndex == index ? bitmapDescriptor : bitmapDescriptorUnSelect),
+        markerId: const MarkerId('customer_current_location'),
+        position: _currentCustomerLatLng!,
+        anchor: const Offset(0.5, 0.5),
+        infoWindow: const InfoWindow(title: 'You are here', snippet: 'Your current location'),
+        icon: BitmapDescriptor.bytes(customerPinBytes),
+      ));
+
+      // Draw a dotted line between customer's current location and selected delivery address
+      // Using segmented polylines ensures dotted appearance across Android, iOS, and Web.
+      const int dotCount = 16;
+      for (int i = 0; i < dotCount; i++) {
+        final double t1 = i / dotCount;
+        final double t2 = (i + 0.45) / dotCount;
+        final LatLng p1 = LatLng(
+          _currentCustomerLatLng!.latitude + (deliveryTarget.latitude - _currentCustomerLatLng!.latitude) * t1,
+          _currentCustomerLatLng!.longitude + (deliveryTarget.longitude - _currentCustomerLatLng!.longitude) * t1,
+        );
+        final LatLng p2 = LatLng(
+          _currentCustomerLatLng!.latitude + (deliveryTarget.latitude - _currentCustomerLatLng!.latitude) * t2,
+          _currentCustomerLatLng!.longitude + (deliveryTarget.longitude - _currentCustomerLatLng!.longitude) * t2,
+        );
+        _polylines.add(Polyline(
+          polylineId: PolylineId('dot_$i'),
+          points: [p1, p2],
+          color: const Color(0xFF006B6B),
+          width: 4,
+          patterns: [PatternItem.dot, PatternItem.gap(8)],
+        ));
+      }
+    }
+
+    final LatLng cameraTarget = focusTarget ?? deliveryTarget;
+    if (_mapController != null) {
+      _mapController?.animateCamera(CameraUpdate.newCameraPosition(
+        CameraPosition(target: cameraTarget, zoom: ResponsiveHelper.isMobile() ? 14 : 16),
       ));
     }
 
-    if(_mapController != null){
-      _mapController?.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(
-        double.tryParse(_branches![selectedIndex].latitude!)!,
-        double.tryParse(_branches![selectedIndex].longitude!)!,
-      ), zoom: ResponsiveHelper.isMobile() ? 12 : 16)));
+    if (mounted) {
+      setState(() {});
     }
-
-    setState(() {});
   }
 
   Future<Uint8List> _convertAssetToUnit8List(String imagePath, {int width = 50}) async {

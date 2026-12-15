@@ -48,11 +48,11 @@ class PaymentSectionWidget extends StatelessWidget {
               )),
             ),
 
-            Padding(
+            if(!showPayment) Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
               child: TextButton(
                 onPressed: ()=> openDialog(context),
-                child: Text(getTranslated(showPayment ? 'change' : 'add', context), style: poppinsBold.copyWith(
+                child: Text(getTranslated('add', context), style: poppinsBold.copyWith(
                   color: Theme.of(context).primaryColor,
                   fontSize:  Dimensions.fontSizeDefault ,
                 )),
@@ -109,11 +109,20 @@ class _SelectedPaymentView extends StatelessWidget {
     double paidAmount = checkoutProvider.partialAmount !=null && checkoutProvider.partialAmount! > 0
         ? (total -  checkoutProvider.partialAmount!) : total;
 
+    final String rawWay = checkoutProvider.selectedPaymentMethod?.getWay ?? '';
+    final String gatewayTitle = (checkoutProvider.selectedPaymentMethod?.getWayTitle?.isNotEmpty ?? false)
+        ? checkoutProvider.selectedPaymentMethod!.getWayTitle!
+        : (rawWay.toLowerCase().contains('razor')
+            ? 'Razorpay (UPI, Cards & NetBanking)'
+            : (rawWay.isNotEmpty
+                ? '${rawWay[0].toUpperCase()}${rawWay.substring(1).replaceAll('_', ' ')}'
+                : 'Razorpay (UPI, Cards & NetBanking)'));
+
     return  Column(children: [
       if(checkoutProvider.partialAmount == null) rowTextWidget(
           title: checkoutProvider.selectedOfflineMethod != null
               ? '${getTranslated('offline_payment', context)} (${checkoutProvider.selectedOfflineMethod?.methodName})'
-              : checkoutProvider.selectedPaymentMethod?.getWayTitle ?? '',
+              : gatewayTitle,
           subTitle: PriceConverterHelper.convertPrice(context,paidAmount),
           context: context
       ),
@@ -128,7 +137,7 @@ class _SelectedPaymentView extends StatelessWidget {
         rowTextWidget(
             title: "${ checkoutProvider.selectedOfflineMethod != null
                 ? "${getTranslated('paid_by', context)} ${checkoutProvider.selectedOfflineMethod?.methodName}"
-                : checkoutProvider.selectedPaymentMethod?.getWayTitle ?? ''} (${getTranslated('due', context)})",
+                : gatewayTitle} (${getTranslated('due', context)})",
             subTitle: PriceConverterHelper.convertPrice(context, paidAmount),
             context: context
         ),

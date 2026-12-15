@@ -165,30 +165,6 @@ class _PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomShee
                                 },
                               ) : const SizedBox(),
               
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              
-                              configModel.cashOnDelivery! ? PaymentButtonWidget(
-                                icon: Images.cashOnDelivery,
-                                title: getTranslated('cash_on_delivery', context),
-                                walletBalance: walletBalance,
-                                hidePaymentMethod: hideCOD,
-                                totalPrice: widget.totalPrice,
-                                isSelected: _paymentMethodIndex == 1,
-                                chooseAnyPayment: _paymentMethodIndex != null || _paymentMethod != null,
-                                callBack: ({int? paymentMethodIndex, double? partialAmount}){
-                                  setState(() {
-                                    _paymentMethodIndex = paymentMethodIndex;
-                                    _paymentMethod = null;
-                                    _selectedOfflineValue = null;
-                                    _selectedOfflineMethod = null;
-                                  });
-                                },
-                              ) : const SizedBox(),
-              
-                              if(configModel.cashOnDelivery! )
-                                BringChangeInputWidget(amountController: _bringAmountController, hidePaymentMethod: hideCOD,),
-              
-              
                               const SizedBox(height: Dimensions.paddingSizeSmall),
                               if(paymentList.isNotEmpty) Opacity(
                                 opacity: (hideOffline && hideDigital) ? 0.4 : 1 ,
@@ -198,7 +174,7 @@ class _PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomShee
                                     paymentList: paymentList,
                                     hideDigital: hideDigital,
                                     hideOffline: hideOffline,
-                                    selectedPaymentMethod: _paymentMethod?.getWayTitle,
+                                    selectedPaymentMethod: _paymentMethod?.getWayTitle ?? _paymentMethod?.getWay,
                                     selectedOfflineMethod: _selectedOfflineMethod,
                                     selectedOfflineValue: _selectedOfflineValue,
                                     onTap: (index){
@@ -319,13 +295,8 @@ class _PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomShee
     partialPaymentCombinator = configModel.partialPaymentCombineWith?.toLowerCase() ?? "all";
 
     paymentList.addAll(configModel.activePaymentMethodList ?? []);
-
-    if(configModel.isOfflinePayment!){
-      paymentList.add(PaymentMethod(
-        getWay: 'offline', getWayTitle: getTranslated('offline', context),
-        type: 'offline',
-        getWayImage: Images.offlinePayment,
-      ));
+    if (paymentList.length == 1 && _paymentMethod == null && _paymentMethodIndex == null) {
+      _paymentMethod = paymentList.first;
     }
     _initializeData();
   }
