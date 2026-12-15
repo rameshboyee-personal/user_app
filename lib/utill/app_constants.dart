@@ -12,8 +12,8 @@ class AppConstants {
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String fontFamily = 'Poppins';
   static const String baseUrl =
-      'https://aliceblue-jay-483242.hostingersite.com';
-  static const String webHostUrl = 'https://aliceblue-jay-483242.hostingersite.com/admin';
+      'https://admin.seawala.com';
+  static const String webHostUrl = 'https://admin.seawala.com/admin';
   static const String googleServerClientId = 'YOUR_AUTH_CLIENT_ID';
 
   /// find that in android/app/google-services.json || use client_type 3
