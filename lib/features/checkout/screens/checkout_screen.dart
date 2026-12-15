@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
@@ -152,7 +154,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
                       if (configModel.googleMapStatus ?? false) Container(
-                        height: 260,
+                        height: 360,
                         margin: const EdgeInsets.symmetric(
                           horizontal: Dimensions.paddingSizeDefault,
                           vertical: Dimensions.paddingSizeSmall,
@@ -170,19 +172,42 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               builder: (context, locationProvider, _) {
                                 final LatLng target = _getMapTargetLatLng(orderProvider, locationProvider);
                                 return GoogleMap(
-                                  minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
+                                  minMaxZoomPreference: const MinMaxZoomPreference(0, 18),
                                   mapType: MapType.normal,
                                   initialCameraPosition: CameraPosition(target: target, zoom: 14),
                                   zoomControlsEnabled: true,
+                                  zoomGesturesEnabled: true,
+                                  scrollGesturesEnabled: true,
+                                  rotateGesturesEnabled: true,
+                                  tiltGesturesEnabled: true,
+                                  gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                                    Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
+                                  },
                                   myLocationEnabled: true,
                                   myLocationButtonEnabled: false,
                                   markers: _markers,
                                   polylines: _polylines,
-                                  onTap: (LatLng tappedPoint) {
-                                    setState(() {
-                                      _currentCustomerLatLng = tappedPoint;
-                                    });
-                                    _setMarkers(orderProvider.branchIndex, customTitle: 'Selected Location');
+                                  onTap: (LatLng tappedPoint) async {
+                                    final addresses = locationProvider.addressList;
+                                    if (addresses != null && addresses.isNotEmpty) {
+                                      final int idx = (orderProvider.addressIndex >= 0 && orderProvider.addressIndex < addresses.length)
+                                          ? orderProvider.addressIndex
+                                          : 0;
+                                      addresses[idx].latitude = tappedPoint.latitude.toString();
+                                      addresses[idx].longitude = tappedPoint.longitude.toString();
+                                    }
+                                    _setMarkers(orderProvider.branchIndex, customTitle: 'Selected Location', focusTarget: tappedPoint);
+                                    _mapController?.animateCamera(CameraUpdate.newLatLng(tappedPoint));
+                                    final String address = await locationProvider.getAddressFromGeocode(tappedPoint);
+                                    if (address.isNotEmpty && mounted) {
+                                      if (addresses != null && addresses.isNotEmpty) {
+                                        final int idx = (orderProvider.addressIndex >= 0 && orderProvider.addressIndex < addresses.length)
+                                            ? orderProvider.addressIndex
+                                            : 0;
+                                        addresses[idx].address = address;
+                                        orderProvider.setAddressIndex(idx);
+                                      }
+                                    }
                                   },
                                   onMapCreated: (GoogleMapController controller) async {
                                     await Geolocator.requestPermission();
