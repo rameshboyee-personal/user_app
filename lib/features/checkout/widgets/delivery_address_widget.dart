@@ -68,14 +68,14 @@ class DeliveryAddressWidget extends StatelessWidget {
                     Text('+', style: poppinsBold.copyWith(color: Theme.of(context).primaryColor, fontSize: 18)),
                     const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                    Text(getTranslated(deliveryAddress == null || orderProvider.addressIndex == -1  ? 'add' : 'change', context), style: poppinsBold.copyWith(color: Theme.of(context).primaryColor)),
+                    Text(getTranslated(deliveryAddress == null ? 'add' : 'change', context), style: poppinsBold.copyWith(color: Theme.of(context).primaryColor)),
                   ]),
                 ),
 
               ]),
               const SizedBox(height: Dimensions.paddingSizeDefault),
 
-              deliveryAddress == null || orderProvider.addressIndex == -1 ? Padding(
+              deliveryAddress == null ? Padding(
                 padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                 child: Center(child: Text(getTranslated('no_address_available', context), style: poppinsRegular)),
               ) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

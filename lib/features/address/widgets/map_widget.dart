@@ -1,4 +1,6 @@
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/features/address/domain/models/address_model.dart';
 import 'package:flutter_grocery/features/address/providers/location_provider.dart';
@@ -27,15 +29,22 @@ class MapWidget extends StatelessWidget {
     final branch = Provider.of<SplashProvider>(context, listen: false).configModel!.branches![0];
 
     return SizedBox(
-      height: ResponsiveHelper.isMobile() ? 130 : 250,
+      height: ResponsiveHelper.isMobile() ? 380 : 380,
       width: MediaQuery.of(context).size.width,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
         child: Stack(
             clipBehavior: Clip.none, children: [
           GoogleMap(
-            minMaxZoomPreference: const MinMaxZoomPreference(0, 16),
+            minMaxZoomPreference: const MinMaxZoomPreference(0, 18),
             mapType: MapType.normal,
+            zoomGesturesEnabled: true,
+            scrollGesturesEnabled: true,
+            rotateGesturesEnabled: true,
+            tiltGesturesEnabled: true,
+            gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+              Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
+            },
             initialCameraPosition: CameraPosition(
               target: (isEnableUpdate && (locationProvider.pickedAddressLatitude?.isNotEmpty ?? false) && (locationProvider.pickedAddressLongitude?.isNotEmpty ?? false)) ? LatLng(
                 double.parse(locationProvider.pickedAddressLatitude!),
