@@ -32,7 +32,7 @@ target 'Runner' do
   use_modular_headers!
 
   pod 'GoogleMaps'
-"C:\Users\KDEVI\Downloads\Sunny Yellow Fresh Catch Poster (1).png"  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 
 end
 
