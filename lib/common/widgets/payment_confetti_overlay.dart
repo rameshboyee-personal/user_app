@@ -68,7 +68,8 @@ class _PaymentConfettiOverlayState extends State<PaymentConfettiOverlay>
     try {
       if (widget.isSuccess) {
         HapticFeedback.mediumImpact();
-        await _audioPlayer.play(AssetSource('notification.wav'), volume: 0.85);
+        await _audioPlayer.setReleaseMode(ReleaseMode.stop);
+        await _audioPlayer.play(AssetSource('notification.wav'), volume: 1.0);
       } else {
         HapticFeedback.heavyImpact();
       }

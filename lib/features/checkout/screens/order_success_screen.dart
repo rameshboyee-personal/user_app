@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/common/widgets/payment_confetti_overlay.dart';
+import 'package:flutter_grocery/features/checkout/widgets/seawala_order_success_hero.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
@@ -70,12 +71,10 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
                 SliverToBoxAdapter(child: Center(child: SizedBox(
                   height: ResponsiveHelper.isDesktop(context) ? null : MediaQuery.sizeOf(context).height,
                   width: ResponsiveHelper.isDesktop(context) ? MediaQuery.of(context).size.width * 0.3 : Dimensions.webScreenWidth,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
                     if(ResponsiveHelper.isDesktop(context)) const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                    widget.status == 0 ? Image.asset(
-                      Images.orderPlaced, width: 150, height: 150, color: Theme.of(context).primaryColor,
-                    ) : const Icon(Icons.sms_failed_outlined, size: 150),
+                    widget.status == 0 ? const SeawalaOrderSuccessHero() : const Icon(Icons.sms_failed_outlined, size: 150, color: Colors.redAccent),
 
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -133,6 +132,8 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
                       child: CustomButtonWidget(
                           buttonText: getTranslated('back_home', context),
+                          backgroundColor: const Color(0xFFFED715),
+                          textColor: const Color(0xFF006B6B),
                           onPressed: () {
                             splashProvider.setPageIndex(0);
                             RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
