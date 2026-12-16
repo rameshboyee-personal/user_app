@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_grocery/common/models/place_order_model.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
 import 'package:flutter_grocery/common/providers/cart_provider.dart';
@@ -38,19 +39,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _initData() async {
     browser = MyInAppBrowser(context, orderId: widget.orderId);
-
-    final settings = InAppBrowserClassSettings(
-      browserSettings: InAppBrowserSettings(hideUrlBar: false),
-      webViewSettings: InAppWebViewSettings(javaScriptEnabled: true, isInspectable: kDebugMode, useShouldOverrideUrlLoading: true, useOnLoadResource: true),
-    );
-
-
-
-
-    await browser.openUrlRequest(
-      urlRequest: URLRequest(url: WebUri(selectedUrl)),
-      settings: settings,
-    );
   }
 
   @override
@@ -59,12 +47,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
       canPop: false,
       onPopInvokedWithResult: ((_, _) => _exitApp(context).then((value) => value!)),
       child: Scaffold(
-        body: Center(
+        backgroundColor: const Color(0xFFFED715),
+        body: SafeArea(
           child: Stack(
             children: [
-              _isLoading ? Center(
-                child: CustomLoaderWidget(color: Theme.of(context).primaryColor),
-              ) : const SizedBox.shrink(),
+              InAppWebView(
+                initialUrlRequest: URLRequest(url: WebUri(selectedUrl)),
+                initialSettings: InAppWebViewSettings(
+                  javaScriptEnabled: true,
+                  isInspectable: kDebugMode,
+                  useShouldOverrideUrlLoading: true,
+                  useOnLoadResource: true,
+                  userAgent: defaultTargetPlatform == TargetPlatform.iOS
+                      ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+                      : 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+                ),
+                onLoadStart: (controller, url) => browser.onLoadStart(url),
+                onLoadStop: (controller, url) => browser.onLoadStop(url),
+                shouldOverrideUrlLoading: (controller, navigationAction) =>
+                    browser.shouldOverrideUrlLoading(navigationAction),
+              ),
             ],
           ),
         ),
@@ -147,8 +149,13 @@ class MyInAppBrowser extends InAppBrowser {
 
   @override
   Future<NavigationActionPolicy> shouldOverrideUrlLoading(navigationAction) async {
+    final uri = navigationAction.request.url;
     if (kDebugMode) {
-      print("\n\nOverride ${navigationAction.request.url}\n\n");
+      print("\n\nOverride $uri\n\n");
+    }
+    if (uri != null && ['upi', 'tez', 'phonepe', 'paytmmp', 'gpay'].contains(uri.scheme.toLowerCase())) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return NavigationActionPolicy.CANCEL;
     }
     return NavigationActionPolicy.ALLOW;
   }

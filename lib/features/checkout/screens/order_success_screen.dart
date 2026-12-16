@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/payment_confetti_overlay.dart';
 import 'package:flutter_grocery/common/enums/footer_type_enum.dart';
 import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
@@ -47,7 +48,9 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
       onPopInvokedWithResult: ((canPop, _) {
         RouteHelper.getMainRoute(action: RouteAction.pushNamedAndRemoveUntil);
       }),
-      child: Scaffold(
+      child: PaymentConfettiOverlay(
+        isSuccess: widget.status == 0,
+        child: Scaffold(
         backgroundColor: Theme.of(context).cardColor,
         appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()): null,
         body: Consumer<OrderProvider>(
@@ -146,6 +149,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
 
               ]);
           }
+        ),
         ),
       ),
     );

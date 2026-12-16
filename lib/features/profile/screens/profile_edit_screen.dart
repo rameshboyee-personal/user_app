@@ -273,30 +273,6 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       
                       },
                     ),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-      
-                    CustomTextFieldWidget(
-                      title: getTranslated('password', context),
-                      hintText: getTranslated('password_hint', context),
-                      isShowBorder: true,
-                      isPassword: true,
-                      isShowSuffixIcon: true,
-                      controller: _passwordController,
-                      focusNode: passwordFocus,
-                      nextFocus: confirmPasswordFocus,
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-      
-                    CustomTextFieldWidget(
-                      title: getTranslated('confirm_password', context),
-                      hintText: getTranslated('password_hint', context),
-                      isShowBorder: true,
-                      isPassword: true,
-                      isShowSuffixIcon: true,
-                      controller: _confirmPasswordController,
-                      focusNode: confirmPasswordFocus,
-                      inputAction: TextInputAction.done,
-                    ),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
       
                   ]),
