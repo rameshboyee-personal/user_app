@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_grocery/utill/color_resources.dart';
 import 'package:flutter_grocery/common/widgets/custom_button_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_pop_scope_widget.dart';
+import 'package:flutter_grocery/features/auth/providers/auth_provider.dart';
 import 'package:flutter_grocery/features/menu/domain/models/custom_drawer_controller_model.dart';
+import 'package:flutter_grocery/features/menu/widgets/header_location_bar_widget.dart';
 import 'package:flutter_grocery/features/refer_and_earn/screens/refer_hint_widget.dart';
 import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
@@ -43,6 +45,14 @@ class _MainScreenState extends State<MainScreen> {
     if (widget.isReload) {
       HomeScreen.loadData(true, context);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
+      final locationProvider = Provider.of<LocationProvider>(context, listen: false);
+      if (isLoggedIn && locationProvider.addressList == null) {
+        locationProvider.initAddressList();
+      }
+    });
     if(widget.fromIntro){
       WidgetsBinding.instance.addPostFrameCallback((_){
         _showBottomSheet(context);
@@ -121,48 +131,55 @@ class _MainScreenState extends State<MainScreen> {
                         ),
                         elevation: 0,
                         bottom: splash.pageIndex == 0 ? PreferredSize(
-                          preferredSize: const Size.fromHeight(60),
+                          preferredSize: const Size.fromHeight(94),
                           child: Padding(
                             padding: const EdgeInsets.only(left: 14, right: 14, bottom: 12, top: 2),
-                            child: InkWell(
-                              onTap: () => RouteHelper.getSearchProduct(),
-                              borderRadius: BorderRadius.circular(30),
-                              child: Container(
-                                height: 44,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const HeaderLocationBarWidget(),
+                                const SizedBox(height: 6),
+                                InkWell(
+                                  onTap: () => RouteHelper.getSearchProduct(),
                                   borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.06),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.search,
-                                      size: 20,
-                                      color: Color(0xFF004B4B),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        'Search for fresh seafood, fish, prawns, crabs...',
-                                        style: poppinsRegular.copyWith(
-                                          fontSize: 13,
-                                          color: const Color(0xFF7A8B8E),
+                                  child: Container(
+                                    height: 44,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.06),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 2),
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                      ],
                                     ),
-                                  ],
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.search,
+                                          size: 20,
+                                          color: Color(0xFF004B4B),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            'Search for fresh seafood, fish, prawns, crabs...',
+                                            style: poppinsRegular.copyWith(
+                                              fontSize: 13,
+                                              color: const Color(0xFF7A8B8E),
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                         ) : null,
