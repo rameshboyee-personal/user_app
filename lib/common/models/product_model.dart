@@ -67,6 +67,9 @@ class Product {
   List<ChoiceOptions>? _choiceOptions;
   double? _discount;
   double? _weight;
+  String? _grossWeight;
+  String? _netWeight;
+  String? _numberOfPieces;
   String? _discountType;
   String? _taxType;
   String? _unit;
@@ -93,6 +96,9 @@ class Product {
         List<ChoiceOptions>? choiceOptions,
         double? discount,
         double? weight,
+        String? grossWeight,
+        String? netWeight,
+        String? numberOfPieces,
         String? discountType,
         String? taxType,
         String? unit,
@@ -117,6 +123,9 @@ class Product {
     _choiceOptions = choiceOptions;
     _discount = discount;
     _weight = weight;
+    _grossWeight = grossWeight;
+    _netWeight = netWeight;
+    _numberOfPieces = numberOfPieces;
     _discountType = discountType;
     _taxType = taxType;
     _unit = unit;
@@ -142,6 +151,9 @@ class Product {
   List<ChoiceOptions>? get choiceOptions => _choiceOptions;
   double? get discount => _discount;
   double? get weight => _weight;
+  String? get grossWeight => _grossWeight;
+  String? get netWeight => _netWeight;
+  String? get numberOfPieces => _numberOfPieces;
   String? get discountType => _discountType;
   String? get taxType => _taxType;
   String? get unit => _unit;
@@ -183,6 +195,9 @@ class Product {
     }
     _discount = json['discount'].toDouble();
     _weight = double.parse(json['weight'].toString());
+    _grossWeight = json['gross_weight']?.toString();
+    _netWeight = json['net_weight']?.toString();
+    _numberOfPieces = json['number_of_pieces']?.toString();
     _discountType = json['discount_type'];
     _taxType = json['tax_type'];
     _unit = json['unit'];
@@ -233,6 +248,9 @@ class Product {
     }
     data['discount'] = _discount;
     data['weight'] = _weight;
+    data['gross_weight'] = _grossWeight;
+    data['net_weight'] = _netWeight;
+    data['number_of_pieces'] = _numberOfPieces;
     data['discount_type'] = _discountType;
     data['tax_type'] = _taxType;
     data['unit'] = _unit;

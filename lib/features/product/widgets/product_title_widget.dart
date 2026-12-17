@@ -133,6 +133,12 @@ class ProductTitleWidget extends StatelessWidget {
               color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.70),
               fontSize: Dimensions.fontSizeDefault,
             )),
+            if ((product?.grossWeight?.isNotEmpty ?? false) ||
+                (product?.netWeight?.isNotEmpty ?? false) ||
+                (product?.numberOfPieces?.isNotEmpty ?? false)) ...[
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              _buildSpecsBox(context, product!),
+            ],
             SizedBox(height: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeLarge),
 
             //Product Price
@@ -161,6 +167,107 @@ class ProductTitleWidget extends StatelessWidget {
           ]),
         );
       },
+    );
+  }
+
+  String _formatWeightValue(String raw, String? unit) {
+    final trimmed = raw.trim();
+    final hasLetters = RegExp(r'[a-zA-Z]').hasMatch(trimmed);
+    if (!hasLetters && unit != null && unit.trim().isNotEmpty) {
+      return '$trimmed ${unit.trim()}';
+    }
+    return trimmed;
+  }
+
+  Widget _buildSpecsBox(BuildContext context, Product product) {
+    final primary = Theme.of(context).primaryColor;
+    final items = <({String label, String value, IconData icon})>[
+      if (product.grossWeight?.trim().isNotEmpty ?? false)
+        (
+          label: 'Before Cleaning',
+          value: _formatWeightValue(product.grossWeight!, product.unit),
+          icon: Icons.scale_outlined,
+        ),
+      if (product.netWeight?.trim().isNotEmpty ?? false)
+        (
+          label: 'After Cleaning',
+          value: _formatWeightValue(product.netWeight!, product.unit),
+          icon: Icons.verified_outlined,
+        ),
+      if (product.numberOfPieces?.trim().isNotEmpty ?? false)
+        (
+          label: 'Pieces',
+          value: product.numberOfPieces!.trim(),
+          icon: Icons.grid_view_rounded,
+        ),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeSmall + 2,
+      ),
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: primary.withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (int i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                VerticalDivider(
+                  width: 16,
+                  thickness: 1,
+                  indent: 4,
+                  endIndent: 4,
+                  color: primary.withValues(alpha: 0.15),
+                ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(items[i].icon, size: 13, color: primary),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            items[i].label,
+                            style: poppinsMedium.copyWith(
+                              fontSize: 11,
+                              color: Theme.of(context).hintColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      items[i].value,
+                      style: poppinsBold.copyWith(
+                        fontSize: Dimensions.fontSizeDefault,
+                        color: primary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

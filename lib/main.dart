@@ -231,10 +231,10 @@ class _MyAppState extends State<MyApp> {
 
 
     splashProvider.initConfig(context, source: DataSourceEnum.local).then((value) async {
-      if (value != null) {
+      if (value != null && mounted) {
          splashProvider.getDeliveryInfo();
-        if (Provider.of<AuthProvider>(Get.context!, listen: false).isLoggedIn()) {
-          Provider.of<AuthProvider>(Get.context!, listen: false).updateToken();
+        if (Provider.of<AuthProvider>(context, listen: false).isLoggedIn()) {
+          Provider.of<AuthProvider>(context, listen: false).updateToken();
         }
       }
       _onRemoveLoader();

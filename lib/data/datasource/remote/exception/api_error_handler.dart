@@ -62,8 +62,9 @@ class ApiErrorHandler {
 
               break;
             case DioExceptionType.connectionError:
-              errorDescription = '${getTranslated('unavailable_to_process_data', Get.context!)} ${ AppMode.demo == AppConstants.appMode
-                  ? error.response?.requestOptions.path  : error.response?.statusCode}' ;
+              final msg = Get.context != null ? getTranslated('unavailable_to_process_data', Get.context!) : 'Unable to connect to server';
+              errorDescription = '$msg ${ AppMode.demo == AppConstants.appMode
+                  ? error.response?.requestOptions.path  : error.response?.statusCode ?? ''}' ;
 
               break;
             case DioExceptionType.unknown:

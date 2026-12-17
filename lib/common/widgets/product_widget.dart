@@ -363,6 +363,27 @@ class _ProductGridWidget extends StatelessWidget {
   });
 
 
+  String _buildWeightSubtitle(Product product) {
+    final parts = <String>[];
+    if (product.netWeight != null && product.netWeight!.trim().isNotEmpty) {
+      final raw = product.netWeight!.trim();
+      final hasLetters = RegExp(r'[a-zA-Z]').hasMatch(raw);
+      final formatted = (!hasLetters && (product.unit?.trim().isNotEmpty ?? false))
+          ? '$raw ${product.unit!.trim()}'
+          : raw;
+      parts.add('Net: $formatted');
+    } else if (product.capacity != null && product.capacity! > 0) {
+      final cap = product.capacity! % 1 == 0 ? product.capacity!.toInt() : product.capacity;
+      parts.add('($cap ${product.unit ?? ''})'.trim());
+    } else if (product.unit != null && product.unit!.isNotEmpty) {
+      parts.add('(${product.unit})');
+    }
+    if (product.numberOfPieces != null && product.numberOfPieces!.trim().isNotEmpty) {
+      parts.add(product.numberOfPieces!.trim());
+    }
+    return parts.join(' • ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool hasNotVariations = product.variations == null || (product.variations?.isEmpty ?? false);
@@ -473,11 +494,9 @@ class _ProductGridWidget extends StatelessWidget {
             ),
             const SizedBox(height: 2),
 
-            // Subtitle / Weight
+            // Subtitle / Weight & Pieces
             Text(
-              (product.capacity != null && product.capacity! > 0)
-                  ? '(${product.capacity! % 1 == 0 ? product.capacity!.toInt() : product.capacity} ${product.unit ?? ''})'.trim()
-                  : (product.unit != null && product.unit!.isNotEmpty ? '(${product.unit})' : ''),
+              _buildWeightSubtitle(product),
               style: poppinsRegular.copyWith(
                 fontSize: 11,
                 color: const Color(0xFF64777D),

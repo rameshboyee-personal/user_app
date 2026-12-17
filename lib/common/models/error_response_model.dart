@@ -12,11 +12,13 @@ class ErrorResponseModel {
   }
 
   ErrorResponseModel.fromJson(dynamic json) {
-    if (json?["errors"] != null) {
+    if (json is Map && json["errors"] is List) {
       _errors = [];
       json["errors"].forEach((v) {
         _errors!.add(Errors.fromJson(v));
       });
+    } else if (json is String && json.isNotEmpty) {
+      _errors = [Errors(code: '', message: json)];
     }
   }
 
