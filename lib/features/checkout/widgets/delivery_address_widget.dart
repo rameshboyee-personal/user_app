@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/features/address/domain/models/address_model.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
 import 'package:flutter_grocery/features/order/enums/delivery_charge_type.dart';
+import 'package:flutter_grocery/features/profile/providers/profile_provider.dart';
 import 'package:flutter_grocery/helper/checkout_helper.dart';
+import 'package:flutter_grocery/helper/route_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
 import 'package:flutter_grocery/features/address/providers/location_provider.dart';
 import 'package:flutter_grocery/features/order/providers/order_provider.dart';
@@ -53,6 +56,13 @@ class DeliveryAddressWidget extends StatelessWidget {
             }
           }
 
+          AddressModel? fallbackAddress;
+          if (deliveryAddress == null) {
+            fallbackAddress = getFallbackMapAddress(context, locationProvider);
+          }
+          final bool isUnsavedFallback = deliveryAddress == null && fallbackAddress != null;
+          final AddressModel? displayAddress = deliveryAddress ?? fallbackAddress;
+
           return locationProvider.addressList == null ? const _DeliverySectionShimmer() :  Padding(
             padding:  const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -63,28 +73,53 @@ class DeliveryAddressWidget extends StatelessWidget {
                 const Expanded(child: SizedBox()),
 
                 TextButton(
-                  onPressed: ()=> showDialog(context: context, builder: (_)=> const AddAddressDialogWidget()),
+                  onPressed: () {
+                    if (isUnsavedFallback) {
+                      RouteHelper.getAddAddressRoute('checkout', 'add', displayAddress!);
+                    } else {
+                      showDialog(context: context, builder: (_)=> const AddAddressDialogWidget());
+                    }
+                  },
                   child: Row(children: [
-                    Text('+', style: poppinsBold.copyWith(color: Theme.of(context).primaryColor, fontSize: 18)),
+                    if (isUnsavedFallback)
+                      Icon(Icons.edit_outlined, size: 16, color: Theme.of(context).primaryColor)
+                    else
+                      Text('+', style: poppinsBold.copyWith(color: Theme.of(context).primaryColor, fontSize: 18)),
                     const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                    Text(getTranslated(deliveryAddress == null ? 'add' : 'change', context), style: poppinsBold.copyWith(color: Theme.of(context).primaryColor)),
+                    Text(
+                      isUnsavedFallback
+                          ? (getTranslated('edit', context))
+                          : getTranslated(displayAddress == null ? 'add' : 'change', context),
+                      style: poppinsBold.copyWith(color: Theme.of(context).primaryColor),
+                    ),
                   ]),
                 ),
 
               ]),
               const SizedBox(height: Dimensions.paddingSizeDefault),
 
-              deliveryAddress == null ? Padding(
+              displayAddress == null ? Padding(
                 padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                 child: Center(child: Text(getTranslated('no_address_available', context), style: poppinsRegular)),
-              ) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ) : InkWell(
+                onTap: isUnsavedFallback
+                    ? () => RouteHelper.getAddAddressRoute('checkout', 'add', displayAddress)
+                    : null,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
                 Row(children: [
                   Icon(Icons.person, color: Theme.of(context).primaryColor.withValues(alpha: 0.5)),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                  Flexible(child: Text(deliveryAddress.contactPersonName ?? '')),
+                  Flexible(child: Text(
+                    (displayAddress.contactPersonName?.trim().isNotEmpty ?? false)
+                        ? displayAddress.contactPersonName!
+                        : 'Add contact name',
+                    style: (displayAddress.contactPersonName?.trim().isNotEmpty ?? false)
+                        ? null
+                        : poppinsRegular.copyWith(color: Theme.of(context).hintColor),
+                  )),
 
                 ]),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -93,36 +128,78 @@ class DeliveryAddressWidget extends StatelessWidget {
                   Icon(Icons.call, color: Theme.of(context).primaryColor.withValues(alpha: 0.5)),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                  Text(deliveryAddress.contactPersonNumber ?? ''),
+                  Text(
+                    (displayAddress.contactPersonNumber?.trim().isNotEmpty ?? false)
+                        ? displayAddress.contactPersonNumber!
+                        : 'Add contact number',
+                    style: (displayAddress.contactPersonNumber?.trim().isNotEmpty ?? false)
+                        ? null
+                        : poppinsRegular.copyWith(color: Theme.of(context).hintColor),
+                  ),
                 ]),
 
                 const Divider(height: Dimensions.paddingSizeDefault),
 
-                Text(deliveryAddress.address ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(displayAddress.address ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
 
                 Row(mainAxisAlignment: MainAxisAlignment.start,children: [
 
-                  if(deliveryAddress.houseNumber != null) Text(
-                    '${getTranslated('house', context)} - ${deliveryAddress.houseNumber}',
+                  if(displayAddress.houseNumber != null) Text(
+                    '${getTranslated('house', context)} - ${displayAddress.houseNumber}',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                  if(deliveryAddress.floorNumber != null) Text(
-                    '${getTranslated('floor', context)} - ${deliveryAddress.floorNumber}',
+                  if(displayAddress.floorNumber != null) Text(
+                    '${getTranslated('floor', context)} - ${displayAddress.floorNumber}',
                     maxLines: 1, overflow: TextOverflow.ellipsis,
                   ),
                 ]),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
 
               ]),
+              ),
 
             ]),
           );
         }),
       ),
     ) : const SizedBox();
+  }
+
+  static AddressModel? getFallbackMapAddress(BuildContext context, LocationProvider locationProvider) {
+    AddressModel? fallback;
+    final String savedJson = locationProvider.getUserAddress();
+    if (savedJson.isNotEmpty) {
+      try {
+        final parsed = AddressModel.fromJson(jsonDecode(savedJson));
+        if ((parsed.address?.trim().isNotEmpty ?? false)) {
+          fallback = parsed;
+        }
+      } catch (_) {}
+    }
+
+    if (fallback == null && (locationProvider.address?.trim().isNotEmpty ?? false)) {
+      fallback = AddressModel(
+        address: locationProvider.address!.trim(),
+        latitude: locationProvider.position.latitude != 0 ? locationProvider.position.latitude.toString() : null,
+        longitude: locationProvider.position.longitude != 0 ? locationProvider.position.longitude.toString() : null,
+        addressType: 'Other',
+      );
+    }
+
+    if (fallback != null) {
+      final user = Provider.of<ProfileProvider>(context, listen: false).userInfoModel;
+      if ((fallback.contactPersonName?.trim().isEmpty ?? true) && user != null) {
+        fallback.contactPersonName = '${user.fName ?? ''} ${user.lName ?? ''}'.trim();
+      }
+      if ((fallback.contactPersonNumber?.trim().isEmpty ?? true) && user != null) {
+        fallback.contactPersonNumber = user.phone;
+      }
+    }
+
+    return fallback;
   }
 }
 

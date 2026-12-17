@@ -31,22 +31,22 @@ class _PaymentConfettiOverlayState extends State<PaymentConfettiOverlay>
       duration: const Duration(milliseconds: 2800),
     );
 
-    final random = Random();
-    final colors = widget.isSuccess
-        ? const [
-            Color(0xFF006B6B), // Deep Teal
-            Color(0xFFFED615), // Seawala Yellow
-            Color(0xFF007C91), // Ocean Blue
-            Color(0xFF2E7D32), // Emerald
-            Color(0xFFFDFCE9), // Warm Cream
-          ]
-        : const [
-            Color(0xFFD32F2F), // Alert Red
-            Color(0xFFFF8F00), // Amber
-            Color(0xFF64777D), // Slate
-          ];
+    if (!widget.isSuccess) {
+      _particles = [];
+      _playFeedback();
+      return;
+    }
 
-    _particles = List.generate(widget.isSuccess ? 65 : 28, (index) {
+    final random = Random();
+    const colors = [
+      Color(0xFF006B6B), // Deep Teal
+      Color(0xFFFED615), // Seawala Yellow
+      Color(0xFF007C91), // Ocean Blue
+      Color(0xFF2E7D32), // Emerald
+      Color(0xFFFDFCE9), // Warm Cream
+    ];
+
+    _particles = List.generate(65, (index) {
       return _ConfettiParticle(
         x: random.nextDouble(),
         y: -random.nextDouble() * 0.25,
@@ -87,6 +87,10 @@ class _PaymentConfettiOverlayState extends State<PaymentConfettiOverlay>
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.isSuccess) {
+      return widget.child;
+    }
+
     return Stack(
       children: [
         widget.child,

@@ -233,6 +233,18 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       }
 
     }else {
+      if ((splashProvider.configModel?.googleMapStatus ?? false) &&
+          (widget.address?.longitude?.isNotEmpty ?? false) &&
+          (widget.address?.latitude?.isNotEmpty ?? false)) {
+        locationProvider.setPickedAddressLatLon(widget.address!.latitude!, widget.address!.longitude!);
+        locationProvider.updatePosition(
+          CameraPosition(target: LatLng(
+            double.parse(widget.address!.latitude!),
+            double.parse(widget.address!.longitude!),
+          )),
+          true, widget.address!.address, forceNotify: false,
+        );
+      }
       if(authProvider.isLoggedIn()){
         String? code = CountryPick.getCountryCode(userModel?.phone);
 

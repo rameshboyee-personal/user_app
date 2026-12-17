@@ -8,11 +8,14 @@ import 'package:flutter_grocery/common/widgets/custom_button_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_directionality_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_loader_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_shadow_widget.dart';
+import 'package:flutter_grocery/common/widgets/custom_text_field_widget.dart';
+import 'package:flutter_grocery/features/address/domain/models/address_model.dart';
 import 'package:flutter_grocery/features/address/providers/location_provider.dart';
 import 'package:flutter_grocery/features/auth/providers/auth_provider.dart';
 import 'package:flutter_grocery/features/checkout/domain/models/check_out_model.dart';
 import 'package:flutter_grocery/features/checkout/widgets/add_address_dialog.dart';
 import 'package:flutter_grocery/features/checkout/widgets/amount_widget.dart';
+import 'package:flutter_grocery/features/checkout/widgets/delivery_address_widget.dart';
 import 'package:flutter_grocery/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:flutter_grocery/features/checkout/widgets/total_amount_widget.dart';
 import 'package:flutter_grocery/features/checkout/widgets/upside_expansion_widget.dart';
@@ -133,8 +136,14 @@ class PlaceOrderButtonWidget extends StatelessWidget {
                 if (locationProvider.addressList != null && locationProvider.addressList!.isNotEmpty) {
                   orderProvider.setAddressIndex(0, notify: false);
                 } else {
-                  showDialog(context: context, builder: (_)=> const AddAddressDialogWidget());
-                  return;
+                  final AddressModel? fallback = DeliveryAddressWidget.getFallbackMapAddress(context, locationProvider);
+                  if (fallback != null) {
+                    final bool saved = await _showSaveContactDialog(context, fallback, locationProvider, orderProvider);
+                    if (!saved) return;
+                  } else {
+                    showDialog(context: context, builder: (_)=> const AddAddressDialogWidget());
+                    return;
+                  }
                 }
               }
               if((CheckOutHelper.getDeliveryChargeType() == DeliveryChargeType.area.name) && (orderProvider.selectedAreaID == null) && !isSelfPickup){
@@ -248,6 +257,161 @@ class PlaceOrderButtonWidget extends StatelessWidget {
     } else {
       showCustomSnackBarHelper(message);
     }
+  }
+
+  Future<bool> _showSaveContactDialog(
+    BuildContext context,
+    AddressModel fallback,
+    LocationProvider locationProvider,
+    OrderProvider orderProvider,
+  ) async {
+    final nameController = TextEditingController(text: fallback.contactPersonName ?? '');
+    final phoneController = TextEditingController(text: fallback.contactPersonNumber ?? '');
+    final nameFocus = FocusNode();
+    final phoneFocus = FocusNode();
+    bool isSaving = false;
+
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final primary = Theme.of(ctx).primaryColor;
+          return Dialog(
+            backgroundColor: Theme.of(ctx).cardColor,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            insetPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeLarge),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Padding(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(Icons.location_on_outlined, color: primary, size: 20),
+                          ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          Expanded(
+                            child: Text(
+                              'Confirm Delivery Details',
+                              style: poppinsBold.copyWith(
+                                fontSize: Dimensions.fontSizeLarge,
+                                color: primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                        decoration: BoxDecoration(
+                          color: Theme.of(ctx).scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
+                          border: Border.all(color: primary.withValues(alpha: 0.2)),
+                        ),
+                        child: Text(
+                          fallback.address ?? '',
+                          style: poppinsRegular.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: Theme.of(ctx).hintColor,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                      CustomTextFieldWidget(
+                        title: 'Contact Name',
+                        hintText: 'Enter contact name',
+                        isRequired: true,
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.person_outline,
+                        controller: nameController,
+                        focusNode: nameFocus,
+                        nextFocus: phoneFocus,
+                        inputType: TextInputType.name,
+                        capitalization: TextCapitalization.words,
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                      CustomTextFieldWidget(
+                        title: 'Contact Number',
+                        hintText: 'Enter contact number',
+                        isRequired: true,
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.phone_outlined,
+                        controller: phoneController,
+                        focusNode: phoneFocus,
+                        inputType: TextInputType.phone,
+                        inputAction: TextInputAction.done,
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeLarge),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextButton(
+                              onPressed: isSaving ? null : () => Navigator.pop(dialogCtx, false),
+                              child: Text(
+                                getTranslated('cancel', ctx),
+                                style: poppinsMedium.copyWith(color: Theme.of(ctx).hintColor),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          Expanded(
+                            flex: 2,
+                            child: CustomButtonWidget(
+                              buttonText: 'Save & Continue',
+                              isLoading: isSaving,
+                              onPressed: () async {
+                                final name = nameController.text.trim();
+                                final phone = phoneController.text.trim();
+                                if (name.isEmpty || phone.isEmpty) {
+                                  showCustomSnackBarHelper('Please enter contact name and number', isError: true);
+                                  return;
+                                }
+                                setState(() => isSaving = true);
+                                fallback.contactPersonName = name;
+                                fallback.contactPersonNumber = phone;
+                                final res = await locationProvider.addAddress(fallback, dialogCtx);
+                                if (res.isSuccess) {
+                                  await locationProvider.initAddressList();
+                                  if (locationProvider.addressList != null && locationProvider.addressList!.isNotEmpty) {
+                                    orderProvider.setAddressIndex(0, notify: false);
+                                  }
+                                  if (dialogCtx.mounted) Navigator.pop(dialogCtx, true);
+                                } else {
+                                  setState(() => isSaving = false);
+                                  showCustomSnackBarHelper(res.message ?? 'Failed to save address', isError: true);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    return result ?? false;
   }
 }
 

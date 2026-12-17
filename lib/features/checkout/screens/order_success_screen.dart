@@ -71,7 +71,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
                 SliverToBoxAdapter(child: Center(child: SizedBox(
                   height: ResponsiveHelper.isDesktop(context) ? null : MediaQuery.sizeOf(context).height,
                   width: ResponsiveHelper.isDesktop(context) ? MediaQuery.of(context).size.width * 0.3 : Dimensions.webScreenWidth,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     if(ResponsiveHelper.isDesktop(context)) const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                     widget.status == 0 ? const SeawalaOrderSuccessHero() : const Icon(Icons.sms_failed_outlined, size: 150, color: Colors.redAccent),

@@ -741,6 +741,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       setState(() {
         _currentCustomerLatLng = customerPos;
       });
+      final LocationProvider locationProvider = Provider.of<LocationProvider>(context, listen: false);
+      if (locationProvider.addressList == null || locationProvider.addressList!.isEmpty) {
+        locationProvider.updatePosition(
+          CameraPosition(target: customerPos),
+          true,
+          null,
+        );
+      }
       await _setMarkers(
         Provider.of<OrderProvider>(context, listen: false).branchIndex,
         focusTarget: moveCamera ? customerPos : null,
