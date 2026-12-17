@@ -64,23 +64,6 @@ class _SeawalaOrderSuccessHeroState extends State<SeawalaOrderSuccessHero>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Radial center glow
-          Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -0.05),
-                radius: 0.55,
-                colors: [Color(0xFF0A8B82), Colors.transparent],
-              ),
-            ),
-          ),
-
-          // Concentric subtle rings + bubbles
-          CustomPaint(
-            size: Size.infinite,
-            painter: _HeroBackdropPainter(),
-          ),
-
           // 240x210 Package + Falling Seafood + Lid + Success Badge
           AnimatedBuilder(
             animation: _controller,
@@ -137,24 +120,24 @@ class _SeawalaOrderSuccessHeroState extends State<SeawalaOrderSuccessHero>
                         ),
                       ),
 
-                      // Success badge at right corner of box
+                      // Success badge cleanly anchored at lower-right corner of box
                       Positioned(
-                        top: 64,
-                        right: 2,
+                        bottom: 22,
+                        right: 22,
                         child: Transform.scale(
                           scale: badgeScale,
                           child: Container(
-                            width: 56,
-                            height: 56,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: const Color(0xFFFFD814),
-                              border: Border.all(color: Colors.white, width: 4),
+                              border: Border.all(color: Colors.white, width: 3),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.18),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 5),
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
                                 ),
                               ],
                             ),
@@ -178,35 +161,7 @@ class _SeawalaOrderSuccessHeroState extends State<SeawalaOrderSuccessHero>
 
 class _HeroBackdropPainter extends CustomPainter {
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-
-    canvas.drawCircle(
-      center,
-      142,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.13)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-    canvas.drawCircle(
-      center,
-      112,
-      Paint()
-        ..color = const Color(0xFFFFD814).withValues(alpha: 0.22)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-
-    final bubblePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.3)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    canvas.drawCircle(Offset(size.width * 0.13, size.height * 0.20), 6, bubblePaint);
-    canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.28), 10, bubblePaint);
-    canvas.drawCircle(Offset(size.width * 0.24, size.height * 0.75), 4.5, bubblePaint);
-    canvas.drawCircle(Offset(size.width * 0.75, size.height * 0.78), 7.5, bubblePaint);
-  }
+  void paint(Canvas canvas, Size size) {}
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
@@ -306,23 +261,62 @@ class _PackageScenePainter extends CustomPainter {
       canvas.restore();
     }
 
-    // 3. Main front-left body
+    // 2.5 Grounded isometric box shadow
+    final baseShadow = Path()
+      ..moveTo(56, 168)
+      ..lineTo(120, 190)
+      ..lineTo(188, 167)
+      ..lineTo(124, 148)
+      ..close();
+    canvas.drawPath(
+      baseShadow,
+      Paint()
+        ..color = const Color(0xFF003B38).withValues(alpha: 0.38)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+
+    // 3. Main front-left body (richer gold gradient)
     final frontLeft = Path()
       ..moveTo(48, 104)
       ..lineTo(120, 130)
       ..lineTo(120, 185)
       ..lineTo(56, 165)
       ..close();
-    canvas.drawPath(frontLeft, Paint()..color = const Color(0xFFE7B936));
+    canvas.drawPath(
+      frontLeft,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFE5B735), Color(0xFFCFA022)],
+        ).createShader(const Rect.fromLTWH(48, 104, 72, 81)),
+    );
 
-    // 4. Main front-right body
+    // 4. Main front-right body (warm highlight gradient)
     final frontRight = Path()
       ..moveTo(120, 130)
       ..lineTo(192, 104)
       ..lineTo(184, 165)
       ..lineTo(120, 185)
       ..close();
-    canvas.drawPath(frontRight, Paint()..color = const Color(0xFFF9D34F));
+    canvas.drawPath(
+      frontRight,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFDF6B), Color(0xFFF3C744)],
+        ).createShader(const Rect.fromLTWH(120, 104, 72, 81)),
+    );
+
+    // Subtle crisp edge highlight on front ridge
+    canvas.drawLine(
+      const Offset(120, 130),
+      const Offset(120, 185),
+      Paint()
+        ..color = const Color(0xFFFFF3B0).withValues(alpha: 0.6)
+        ..strokeWidth = 1.2,
+    );
 
     // 5. Front highlight
     final highlight = Path()
@@ -333,24 +327,25 @@ class _PackageScenePainter extends CustomPainter {
       ..close();
     canvas.drawPath(highlight, Paint()..color = const Color(0xFFF4CD49).withValues(alpha: 0.65));
 
-    // 6. SEAWALA branding text
+    // 6. SEAWALA branding text (aligned to the 3D isometric right face)
     final textPainter = TextPainter(
       text: const TextSpan(
         text: 'SEAWALA\n',
         style: TextStyle(
           fontFamily: 'Poppins',
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF00706B),
-          height: 1.1,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF006B6B),
+          height: 1.15,
+          letterSpacing: 0.4,
         ),
         children: [
           TextSpan(
             text: 'FRESH SEAFOOD',
             style: TextStyle(
-              fontSize: 6,
+              fontSize: 5.8,
               fontWeight: FontWeight.w600,
-              letterSpacing: 1,
+              letterSpacing: 1.1,
             ),
           ),
         ],
@@ -358,7 +353,14 @@ class _PackageScenePainter extends CustomPainter {
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, const Offset(124, 146));
+    canvas.save();
+    canvas.translate(154, 150);
+    canvas.skew(0.0, -0.30);
+    textPainter.paint(
+      canvas,
+      Offset(-textPainter.width / 2, -textPainter.height / 2),
+    );
+    canvas.restore();
 
     // 7. Closing Lid
     final double lidYOffset = -25 * (1.0 - lidProgress);

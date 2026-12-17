@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -21,7 +20,6 @@ class _PaymentConfettiOverlayState extends State<PaymentConfettiOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final List<_ConfettiParticle> _particles;
-  final AudioPlayer _audioPlayer = AudioPlayer();
 
   @override
   void initState() {
@@ -67,21 +65,19 @@ class _PaymentConfettiOverlayState extends State<PaymentConfettiOverlay>
   Future<void> _playFeedback() async {
     try {
       if (widget.isSuccess) {
-        HapticFeedback.mediumImpact();
-        await _audioPlayer.setReleaseMode(ReleaseMode.stop);
-        await _audioPlayer.play(AssetSource('notification.wav'), volume: 1.0);
+        await HapticFeedback.lightImpact();
+        await SystemSound.play(SystemSoundType.click);
       } else {
-        HapticFeedback.heavyImpact();
+        await HapticFeedback.heavyImpact();
       }
     } catch (_) {
-      // Ignore audio errors on unsupported platforms
+      // Ignore feedback errors on unsupported platforms
     }
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _audioPlayer.dispose();
     super.dispose();
   }
 

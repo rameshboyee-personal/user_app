@@ -139,12 +139,12 @@ class _SplashScreenState extends State<SplashScreen> {
       } else {
         Future.delayed(const Duration(seconds: 2)).then((_) {
           if (mounted) {
-            showCustomSnackBarHelper(
-              AppConstants.baseUrl.contains('YOUR_BASE_URL_HERE')
-                  ? 'Please set AppConstants.baseUrl in app_constants.dart to your Admin Panel URL'
-                  : 'Unable to connect to server: ${AppConstants.baseUrl}',
-              isError: true,
-            );
+            if (AppConstants.baseUrl.contains('YOUR_BASE_URL_HERE')) {
+              showCustomSnackBarHelper(
+                'Please set AppConstants.baseUrl in app_constants.dart to your Admin Panel URL',
+                isError: true,
+              );
+            }
             _navigateWhenReady(() {
               // if (splashProvider.showIntro()) {
               //   RouteHelper.getOnboardingScreen(action: RouteAction.pushNamedAndRemoveUntil);

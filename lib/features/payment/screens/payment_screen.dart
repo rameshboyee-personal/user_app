@@ -58,6 +58,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   isInspectable: kDebugMode,
                   useShouldOverrideUrlLoading: true,
                   useOnLoadResource: true,
+                  supportZoom: false,
+                  useWideViewPort: true,
+                  loadWithOverviewMode: true,
                   userAgent: defaultTargetPlatform == TargetPlatform.iOS
                       ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
                       : 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
@@ -156,6 +159,17 @@ class MyInAppBrowser extends InAppBrowser {
     if (uri != null && ['upi', 'tez', 'phonepe', 'paytmmp', 'gpay'].contains(uri.scheme.toLowerCase())) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
       return NavigationActionPolicy.CANCEL;
+    }
+    if (uri != null) {
+      final url = uri.toString();
+      final bool isCallbackUrl = (url.contains(RouteHelper.orderSuccessful) ||
+              url.contains(RouteHelper.wallet) ||
+              url.contains(RouteHelper.orderDetails)) &&
+          url.contains(AppConstants.baseUrl);
+      if (isCallbackUrl && (url.contains('success') || url.contains('fail') || url.contains('cancel'))) {
+        _pageRedirect(url);
+        return NavigationActionPolicy.CANCEL;
+      }
     }
     return NavigationActionPolicy.ALLOW;
   }

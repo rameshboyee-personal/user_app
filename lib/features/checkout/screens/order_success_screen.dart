@@ -52,9 +52,11 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
       child: PaymentConfettiOverlay(
         isSuccess: widget.status == 0,
         child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(120), child: WebAppBarWidget()): null,
-        body: Consumer<OrderProvider>(
+        body: SafeArea(
+          top: widget.status != 0,
+          child: Consumer<OrderProvider>(
             builder: (context, orderProvider, _) {
               double total = 0;
               bool success = true;
@@ -71,7 +73,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
                 SliverToBoxAdapter(child: Center(child: SizedBox(
                   height: ResponsiveHelper.isDesktop(context) ? null : MediaQuery.sizeOf(context).height,
                   width: ResponsiveHelper.isDesktop(context) ? MediaQuery.of(context).size.width * 0.3 : Dimensions.webScreenWidth,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  child: Column(mainAxisAlignment: widget.status == 0 ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
                     if(ResponsiveHelper.isDesktop(context)) const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                     widget.status == 0 ? const SeawalaOrderSuccessHero() : const Icon(Icons.sms_failed_outlined, size: 150, color: Colors.redAccent),
@@ -150,6 +152,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> {
 
               ]);
           }
+        ),
         ),
         ),
       ),
