@@ -47,9 +47,16 @@ class CartProvider extends ChangeNotifier {
   }
 
 
+  void _saveAndSyncCart() {
+    cartRepo?.addToCartList(_cartList);
+    if (cartRepo?.isLoggedIn ?? false) {
+      cartRepo?.syncRemoteCartList(_cartList);
+    }
+  }
+
   void addToCart(CartModel cartModel) {
     _cartList.add(cartModel);
-    cartRepo?.addToCartList(_cartList);
+    _saveAndSyncCart();
     _amount = _amount + (cartModel.discountedPrice! * cartModel.quantity!);
     notifyListeners();
   }
@@ -69,7 +76,7 @@ class CartProvider extends ChangeNotifier {
         showCustomSnackBarHelper('quantity_decreased_from_cart'.tr);
       }
     }
-    cartRepo!.addToCartList(_cartList);
+    _saveAndSyncCart();
 
     notifyListeners();
   }
@@ -100,7 +107,7 @@ class CartProvider extends ChangeNotifier {
   void updateCart() {
     _cartList = _pendingCartList.map((item) => item.copyWith()).toList();
     _pendingCartList.clear();
-    cartRepo!.addToCartList(_cartList);
+    _saveAndSyncCart();
 
     notifyListeners();
   }
@@ -109,7 +116,7 @@ class CartProvider extends ChangeNotifier {
     _amount = _amount - (cartList[index].discountedPrice! * cartList[index].quantity!);
     showCustomSnackBarHelper('remove_from_cart'.tr);
     _cartList.removeAt(index);
-    cartRepo!.addToCartList(_cartList);
+    _saveAndSyncCart();
     _quantity = 1;
     notifyListeners();
   }
@@ -117,8 +124,67 @@ class CartProvider extends ChangeNotifier {
   void clearCartList() {
     _cartList = [];
     _amount = 0;
-    cartRepo!.addToCartList(_cartList);
+    _saveAndSyncCart();
     notifyListeners();
+  }
+
+  /// Clears only the local device cart (e.g. on logout) without wiping the server cart.
+  void clearLocalCart() {
+    _cartList = [];
+    _pendingCartList.clear();
+    _amount = 0;
+    cartRepo?.addToCartList(_cartList);
+    notifyListeners();
+  }
+
+  /// Fetches the user's saved cart from backend on login, merging any guest items.
+  Future<void> syncCartOnLogin() async {
+    if (!(cartRepo?.isLoggedIn ?? false)) return;
+
+    final apiResponse = await cartRepo!.getRemoteCartList();
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      final rawCart = apiResponse.response!.data['cart'];
+      final List<CartModel> remoteList = [];
+      if (rawCart is List) {
+        for (final item in rawCart) {
+          if (item is Map<String, dynamic>) {
+            remoteList.add(CartModel.fromJson(item));
+          } else if (item is Map) {
+            remoteList.add(CartModel.fromJson(Map<String, dynamic>.from(item)));
+          }
+        }
+      }
+
+      final List<CartModel> localGuestItems = List<CartModel>.from(_cartList);
+      if (localGuestItems.isEmpty) {
+        _cartList = remoteList;
+      } else {
+        // Merge guest items into remote cart
+        final List<CartModel> merged = List<CartModel>.from(remoteList);
+        for (final localItem in localGuestItems) {
+          final existingIdx = merged.indexWhere((r) =>
+              r.id == localItem.id &&
+              (r.variation == null
+                  ? localItem.variation == null
+                  : r.variation?.type == localItem.variation?.type));
+          if (existingIdx != -1) {
+            merged[existingIdx].quantity =
+                (merged[existingIdx].quantity ?? 0) + (localItem.quantity ?? 1);
+          } else {
+            merged.add(localItem);
+          }
+        }
+        _cartList = merged;
+        await cartRepo!.syncRemoteCartList(_cartList);
+      }
+
+      _amount = 0.0;
+      for (final cart in _cartList) {
+        _amount += (cart.discountedPrice ?? 0) * (cart.quantity ?? 1);
+      }
+      cartRepo!.addToCartList(_cartList);
+      notifyListeners();
+    }
   }
 
   int? isExistInCart(CartModel? cartModel) {

@@ -69,7 +69,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SearchRepo(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => ChatRepo(dioClient: sl(),sharedPreferences: sl()));
   sl.registerLazySingleton(() => AuthRepo(dioClient: sl(), sharedPreferences: sl()));
-  sl.registerLazySingleton(() => CartRepo(sharedPreferences: sl()));
+  sl.registerLazySingleton(() => CartRepo(sharedPreferences: sl(), dioClient: sl()));
   sl.registerLazySingleton(() => CouponRepo(dioClient: sl()));
   sl.registerLazySingleton(() => OrderRepo(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => LocationRepo(dioClient: sl(), sharedPreferences: sl()));

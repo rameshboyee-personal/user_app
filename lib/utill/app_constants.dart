@@ -82,6 +82,8 @@ class AppConstants {
   static const String offlinePaymentMethod =
       '/api/v1/offline-payment-method/list';
   static const String walletBonusListUrl = '/api/v1/customer/bonus/list';
+  static const String getCartUri = '/api/v1/customer/cart/get';
+  static const String syncCartUri = '/api/v1/customer/cart/sync';
   static const String lastOrderedAddress =
       '/api/v1/customer/last-ordered-address';
   static const String firebaseAuthVerify = '/api/v1/auth/firebase-auth-verify';

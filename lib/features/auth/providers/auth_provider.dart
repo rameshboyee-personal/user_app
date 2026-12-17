@@ -510,8 +510,11 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> updateAuthToken(String token) async {
-    authRepo!.saveUserToken(token);
+    await authRepo!.saveUserToken(token);
     await authRepo!.updateToken();
+    if (Get.context != null) {
+      await Provider.of<CartProvider>(Get.context!, listen: false).syncCartOnLogin();
+    }
   }
 
   Future<void> signOut() async {
@@ -523,7 +526,7 @@ class AuthProvider with ChangeNotifier {
 
     clearSharedData().then((value){
       authRepo?.clearToken();
-      cartProvider.getCartData(isUpdate: true);
+      cartProvider.clearLocalCart();
       splashProvider.setPageIndex(0);
       socialLogout();
       wishListProvider.clearWishList();

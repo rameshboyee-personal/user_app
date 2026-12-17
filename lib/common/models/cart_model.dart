@@ -60,18 +60,18 @@ class CartModel {
 
 
   CartModel.fromJson(Map<String, dynamic> json) {
-    _id = json['id'];
+    _id = (json['id'] as num?)?.toInt();
     _name = json['name'];
     _image = json['image'];
-    _price = json['price'];
-    _discountedPrice = json['discounted_price'];
-    _quantity = json['quantity'];
+    _price = (json['price'] as num?)?.toDouble();
+    _discountedPrice = (json['discounted_price'] as num?)?.toDouble();
+    _quantity = (json['quantity'] as num?)?.toInt();
     _variation = json['variations'] != null ? Variations.fromJson(json['variations']) : null;
-    _discount = json['discount'];
-    _tax = json['tax'];
-    _capacity = json['capacity'];
+    _discount = (json['discount'] as num?)?.toDouble();
+    _tax = (json['tax'] as num?)?.toDouble();
+    _capacity = (json['capacity'] as num?)?.toDouble();
     _unit = json['unit'];
-    _stock = json['stock'];
+    _stock = (json['stock'] as num?)?.toInt();
     _product = json['product'] != null ? Product.fromJson(json['product']) : null;
 
   }
