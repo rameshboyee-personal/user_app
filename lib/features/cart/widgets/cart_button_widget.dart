@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/common/models/config_model.dart';
 import 'package:flutter_grocery/common/widgets/custom_button_widget.dart';
+import 'package:flutter_grocery/features/address/providers/location_provider.dart';
+import 'package:flutter_grocery/features/auth/providers/auth_provider.dart';
 import 'package:flutter_grocery/features/cart/widgets/free_delivery_progressbar_widget.dart';
+import 'package:flutter_grocery/features/checkout/widgets/delivery_address_widget.dart';
 import 'package:flutter_grocery/features/coupon/providers/coupon_provider.dart';
 import 'package:flutter_grocery/features/order/providers/order_provider.dart';
 import 'package:flutter_grocery/helper/custom_snackbar_helper.dart';
@@ -54,14 +57,37 @@ class CartButtonWidget extends StatelessWidget {
 
         CustomButtonWidget(
           buttonText: getTranslated('proceed_to_checkout', context),
-          onPressed: () {
+          onPressed: () async {
             if(_itemPrice < (_configModel?.minimumOrderValue ?? 0)) {
               showCustomSnackBarHelper(' ${getTranslated('minimum_order_amount_is', context)} ${PriceConverterHelper.convertPrice(context, _configModel?.minimumOrderValue)
               }, ${getTranslated('you_have', context)} ${PriceConverterHelper.convertPrice(context, _itemPrice)} ${getTranslated('in_your_cart_please_add_more_item', context)}', isError: true);
             } else {
               String? orderType = Provider.of<OrderProvider>(context, listen: false).orderType;
               double? couponDiscount = Provider.of<CouponProvider>(context, listen: false).discount;
+              final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
+              final LocationProvider locationProvider = Provider.of<LocationProvider>(context, listen: false);
 
+              if (isLoggedIn && orderType != 'self_pickup') {
+                if (locationProvider.addressList == null || locationProvider.addressList!.isEmpty) {
+                  await locationProvider.initAddressList();
+                }
+                if (context.mounted && (locationProvider.addressList == null || locationProvider.addressList!.isEmpty)) {
+                  await showDeliveryAddressBottomSheet(
+                    context,
+                    onAddAddressSelected: (address) {
+                      RouteHelper.getCheckoutRoute(
+                        _total, _tax, _discount, couponDiscount, orderType,
+                        Provider.of<CouponProvider>(context, listen: false).coupon?.code ?? '',
+                        _isFreeDelivery ? 'free_delivery' : '', _weight,
+                      );
+                      RouteHelper.getAddAddressRoute('checkout', 'add', address);
+                    },
+                  );
+                  return;
+                }
+              }
+
+              if (!context.mounted) return;
               debugPrint("--------------------(CART BUTTON WIDGET)--------------Discount: $_discount and Coupon Discount: $couponDiscount and $_isFreeDelivery}");
               RouteHelper.getCheckoutRoute(
                   _total, _tax, _discount, couponDiscount, orderType,

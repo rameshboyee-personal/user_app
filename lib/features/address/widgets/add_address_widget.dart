@@ -138,12 +138,15 @@ class AddAddressWidget extends StatelessWidget {
                   }
                 });
               } else {
-                locationProvider.addAddress(addressModel, context).then((value) {
+                locationProvider.addAddress(addressModel, context).then((value) async {
                   if (value.isSuccess) {
                     if (fromCheckout) {
-                      Provider.of<LocationProvider>(Get.context!, listen: false).initAddressList();
-                      Provider.of<OrderProvider>(Get.context!, listen: false).setAddressIndex(-1);
-                      if (Navigator.canPop(Get.context!)) {
+                      await Provider.of<LocationProvider>(Get.context!, listen: false).initAddressList();
+                      final loc = Provider.of<LocationProvider>(Get.context!, listen: false);
+                      Provider.of<OrderProvider>(Get.context!, listen: false).setAddressIndex(
+                        (loc.addressList?.isNotEmpty ?? false) ? 0 : -1,
+                      );
+                      if (Get.context != null && Navigator.canPop(Get.context!)) {
                         Navigator.pop(Get.context!);
                       } else {
                         RouteHelper.getAddressListScreen(action: RouteAction.pushReplacement);

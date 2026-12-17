@@ -75,6 +75,19 @@ class MapWidget extends StatelessWidget {
 
             },
             onCameraMove: ((position) => locationProvider.cameraPosition = position),
+            onTap: (LatLng tappedPoint) {
+              locationProvider.isUpdateAddress = true;
+              locationProvider.mapController?.animateCamera(
+                CameraUpdate.newCameraPosition(
+                  CameraPosition(target: tappedPoint, zoom: 17),
+                ),
+              );
+              locationProvider.updatePosition(
+                CameraPosition(target: tappedPoint, zoom: 17),
+                true,
+                null,
+              );
+            },
             onMapCreated: (GoogleMapController controller) {
 
               if (!isEnableUpdate && locationProvider.mapController != null) {

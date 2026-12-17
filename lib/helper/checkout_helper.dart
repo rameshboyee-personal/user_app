@@ -95,6 +95,25 @@ class CheckOutHelper {
     return isAvailable;
   }
 
+  static bool isAddressServiceable({
+    required ConfigModel configModel,
+    required OrderProvider orderProvider,
+    required AddressModel? address,
+  }) {
+    if (address == null) return false;
+    if (!(configModel.googleMapStatus ?? false)) return true;
+    if (getDeliveryChargeType() != DeliveryChargeType.distance.name) return true;
+    if ((address.latitude?.isEmpty ?? true) || (address.longitude?.isEmpty ?? true)) return true;
+    final branches = configModel.branches ?? [];
+    if (branches.isEmpty) return true;
+    final safeIdx = orderProvider.branchIndex.clamp(0, branches.length - 1);
+    return isBranchAvailable(
+      branches: branches,
+      selectedBranch: branches[safeIdx],
+      selectedAddress: address,
+    );
+  }
+
   static AddressModel? getDeliveryAddress({
     required List<AddressModel?>? addressList,
     required AddressModel? selectedAddress,
