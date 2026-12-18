@@ -164,7 +164,9 @@ class MyInAppBrowser extends InAppBrowser {
       final url = uri.toString();
       final bool isCallbackUrl = (url.contains(RouteHelper.orderSuccessful) ||
               url.contains(RouteHelper.wallet) ||
-              url.contains(RouteHelper.orderDetails)) &&
+              url.contains(RouteHelper.orderDetails) ||
+              url.contains('/payment-fail') ||
+              url.contains('/payment-cancel')) &&
           url.contains(AppConstants.baseUrl);
       if (isCallbackUrl && (url.contains('success') || url.contains('fail') || url.contains('cancel'))) {
         _pageRedirect(url);
@@ -192,7 +194,11 @@ class MyInAppBrowser extends InAppBrowser {
 
   void _pageRedirect(String url) {
     if(_canRedirect) {
-      bool checkedUrl = (url.contains('${AppConstants.baseUrl}${RouteHelper.orderSuccessful}') || url.contains('${AppConstants.baseUrl}${RouteHelper.wallet}') ||  url.contains('${AppConstants.baseUrl}${RouteHelper.orderDetails}'));
+      bool checkedUrl = (url.contains('${AppConstants.baseUrl}${RouteHelper.orderSuccessful}') ||
+          url.contains('${AppConstants.baseUrl}${RouteHelper.wallet}') ||
+          url.contains('${AppConstants.baseUrl}${RouteHelper.orderDetails}') ||
+          url.contains('${AppConstants.baseUrl}/payment-fail') ||
+          url.contains('${AppConstants.baseUrl}/payment-cancel'));
       bool isSuccess = url.contains('success') && checkedUrl;
       bool isFailed = url.contains('fail') && checkedUrl;
       bool isCancel = url.contains('cancel') && checkedUrl;

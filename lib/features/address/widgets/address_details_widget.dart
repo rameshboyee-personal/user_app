@@ -27,6 +27,14 @@ class AddressDetailsWidget extends StatefulWidget {
   final TextEditingController streetNumberController;
   final TextEditingController houseNumberController;
   final TextEditingController florNumberController;
+  final TextEditingController? customLabelController;
+  final TextEditingController? apartmentNameController;
+  final TextEditingController? towerBlockController;
+  final TextEditingController? areaLocalityController;
+  final TextEditingController? landmarkController;
+  final TextEditingController? gateNumberController;
+  final TextEditingController? pinCodeController;
+  final TextEditingController? deliveryInstructionsController;
   final FocusNode stateNode;
   final FocusNode houseNode;
   final FocusNode florNode;
@@ -49,6 +57,14 @@ class AddressDetailsWidget extends StatefulWidget {
     required this.houseNode,
     required this.florNumberController,
     required this.florNode,
+    this.customLabelController,
+    this.apartmentNameController,
+    this.towerBlockController,
+    this.areaLocalityController,
+    this.landmarkController,
+    this.gateNumberController,
+    this.pinCodeController,
+    this.deliveryInstructionsController,
     required this.countryCode,
     required this.onValueChange,
   });
@@ -259,102 +275,37 @@ class _AddressDetailsWidgetState extends State<AddressDetailsWidget> {
           ],
 
           if(!ResponsiveHelper.isDesktop(context))...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24.0),
-              child: Text(
-                getTranslated('delivery_address', context),
-                style:
-                Theme.of(context).textTheme.displaySmall!.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6), fontSize: Dimensions.fontSizeLarge),
-              ),
+            _AddressLabelAsWidget(
+              locationProvider: locationProvider,
+              customLabelController: widget.customLabelController,
             ),
 
-            _AddressLabelAsWidget(locationProvider: locationProvider),
-
-            // for Address Field
-            Text(
-              getTranslated('address_line_01', context),
-              style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            CustomTextFieldWidget(
-              onChanged: (String? value){
-                locationProvider.setAddress = value;
+            Consumer<LocationProvider>(
+              builder: (_, locProvider, __) {
+                if ((locProvider.address?.isNotEmpty ?? false) && !widget.isEnableUpdate) {
+                  final parsed = AddressModel.parseFormattedAddress(locProvider.address);
+                  if (widget.streetNumberController.text.isEmpty && parsed.street.isNotEmpty) {
+                    widget.streetNumberController.text = parsed.street;
+                  }
+                  if ((widget.areaLocalityController?.text.isEmpty ?? false) && parsed.area.isNotEmpty) {
+                    widget.areaLocalityController!.text = parsed.area;
+                  }
+                  if ((widget.pinCodeController?.text.isEmpty ?? false) && parsed.pinCode.isNotEmpty) {
+                    widget.pinCodeController!.text = parsed.pinCode;
+                  }
+                }
+                return const SizedBox.shrink();
               },
-              hintText: getTranslated('address_line_02', context),
-              isShowBorder: true,
-              inputType: TextInputType.streetAddress,
-              inputAction: TextInputAction.next,
-              focusNode: widget.addressNode,
-              nextFocus: widget.stateNode,
-              controller: (configModel?.googleMapStatus ?? false) ? (locationTextController..text = locationProvider.address ?? '') : locationTextController,
             ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
 
-            Text(
-              '${getTranslated('street', context)} ${getTranslated('number', context)}',
-              style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
+            // Contact Person Name *
+            _buildFieldLabel(context, 'Contact Person Name', isRequired: true),
+            const SizedBox(height: 6),
             CustomTextFieldWidget(
-              hintText: getTranslated('ex_10_th', context),
+              hintText: 'Enter contact person name',
               isShowBorder: true,
-              inputType: TextInputType.streetAddress,
-              inputAction: TextInputAction.next,
-              focusNode: widget.stateNode,
-              nextFocus: widget.houseNode,
-              controller: widget.streetNumberController,
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-            Text(
-              '${getTranslated('house', context)} / ${
-                  getTranslated('floor', context)} ${
-                  getTranslated('number', context)}',
-              style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Row(children: [
-              Expanded(
-                child: CustomTextFieldWidget(
-                  hintText: getTranslated('ex_2', context),
-                  isShowBorder: true,
-                  inputType: TextInputType.streetAddress,
-                  inputAction: TextInputAction.next,
-                  focusNode: widget.houseNode,
-                  nextFocus: widget.florNode,
-                  controller: widget.houseNumberController,
-                ),
-              ),
-
-              const SizedBox(width: Dimensions.paddingSizeLarge),
-
-              Expanded(
-                child: CustomTextFieldWidget(
-                  hintText: getTranslated('ex_2b', context),
-                  isShowBorder: true,
-                  inputType: TextInputType.streetAddress,
-                  inputAction: TextInputAction.next,
-                  focusNode: widget.florNode,
-                  nextFocus: widget.nameNode,
-                  controller: widget.florNumberController,
-                ),
-              ),
-
-            ],),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-            // for Contact Person Name
-            Text(
-              getTranslated('contact_person_name', context),
-              style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            CustomTextFieldWidget(
-              hintText: getTranslated('enter_contact_person_name', context),
-              isShowBorder: true,
+              isShowPrefixIcon: true,
+              prefixIconUrl: Icons.person_outline,
               inputType: TextInputType.name,
               controller: widget.contactPersonNameController,
               focusNode: widget.nameNode,
@@ -362,85 +313,366 @@ class _AddressDetailsWidgetState extends State<AddressDetailsWidget> {
               inputAction: TextInputAction.next,
               capitalization: TextCapitalization.words,
             ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            // for Contact Person Number
-            Text(
-              getTranslated('contact_person_number', context),
-              style: poppinsRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
+            // Contact Number *
+            _buildFieldLabel(context, 'Contact Number', isRequired: true),
+            const SizedBox(height: 6),
             PhoneNumberFieldWidget(
               onValueChange: widget.onValueChange,
               countryCode: widget.countryCode,
               phoneNumberTextController: widget.contactPersonNumberController,
               phoneFocusNode: widget.numberNode,
             ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // House / Flat / Door Number *
+            _buildFieldLabel(context, 'House / Flat / Door Number', isRequired: true),
+            const SizedBox(height: 6),
+            CustomTextFieldWidget(
+              hintText: 'e.g., 502, 24-18-11',
+              isShowBorder: true,
+              isShowPrefixIcon: true,
+              prefixIconUrl: Icons.home_outlined,
+              inputType: TextInputType.streetAddress,
+              inputAction: TextInputAction.next,
+              focusNode: widget.houseNode,
+              nextFocus: widget.florNode,
+              controller: widget.houseNumberController,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // Apartment / Building / Community Name
+            _buildFieldLabel(context, 'Apartment / Building / Community Name'),
+            const SizedBox(height: 6),
+            CustomTextFieldWidget(
+              hintText: 'e.g., My Home Avatar, Green Avenue',
+              isShowBorder: true,
+              isShowPrefixIcon: true,
+              prefixIconUrl: Icons.apartment_outlined,
+              inputType: TextInputType.streetAddress,
+              inputAction: TextInputAction.next,
+              controller: widget.apartmentNameController,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // Tower / Block & Floor Number
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Tower / Block'),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., B',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.domain_outlined,
+                        inputType: TextInputType.text,
+                        inputAction: TextInputAction.next,
+                        controller: widget.towerBlockController,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeDefault),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Floor Number'),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., 5',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.layers_outlined,
+                        inputType: TextInputType.text,
+                        inputAction: TextInputAction.next,
+                        focusNode: widget.florNode,
+                        nextFocus: widget.stateNode,
+                        controller: widget.florNumberController,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // Street / Road & Area / Locality *
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Street / Road'),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., Housing Board Colony Rd',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.add_road_outlined,
+                        inputType: TextInputType.streetAddress,
+                        inputAction: TextInputAction.next,
+                        focusNode: widget.stateNode,
+                        controller: widget.streetNumberController,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeDefault),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Area / Locality', isRequired: true),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., Kukatpally',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.location_on_outlined,
+                        inputType: TextInputType.streetAddress,
+                        inputAction: TextInputAction.next,
+                        controller: widget.areaLocalityController,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // Landmark & Gate Number (Optional)
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Landmark'),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., Near Metro Station',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.map_outlined,
+                        inputType: TextInputType.text,
+                        inputAction: TextInputAction.next,
+                        controller: widget.landmarkController,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeDefault),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel(context, 'Gate Number', isOptional: true),
+                      const SizedBox(height: 6),
+                      CustomTextFieldWidget(
+                        hintText: 'e.g., Gate 2',
+                        isShowBorder: true,
+                        isShowPrefixIcon: true,
+                        prefixIconUrl: Icons.door_sliding_outlined,
+                        inputType: TextInputType.text,
+                        inputAction: TextInputAction.next,
+                        controller: widget.gateNumberController,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // PIN Code *
+            _buildFieldLabel(context, 'PIN Code', isRequired: true),
+            const SizedBox(height: 6),
+            CustomTextFieldWidget(
+              hintText: 'e.g., 500072',
+              isShowBorder: true,
+              isShowPrefixIcon: true,
+              prefixIconUrl: Icons.location_on_outlined,
+              inputType: TextInputType.number,
+              inputAction: TextInputAction.next,
+              controller: widget.pinCodeController,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+
+            // Delivery Instructions (Optional)
+            _buildFieldLabel(context, 'Delivery Instructions', isOptional: true),
+            const SizedBox(height: 6),
+            StatefulBuilder(
+              builder: (ctx, setInstrState) => Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  TextField(
+                    controller: widget.deliveryInstructionsController,
+                    maxLength: 200,
+                    maxLines: 3,
+                    onChanged: (_) => setInstrState(() {}),
+                    style: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      hintText: 'e.g., Call me before entering, Hand over to security, etc.',
+                      hintStyle: poppinsRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(ctx).hintColor,
+                      ),
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 36),
+                        child: Icon(Icons.article_outlined, color: Theme.of(ctx).hintColor, size: 20),
+                      ),
+                      filled: true,
+                      fillColor: Theme.of(ctx).cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Theme.of(ctx).dividerColor.withValues(alpha: 0.4)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: Theme.of(ctx).dividerColor.withValues(alpha: 0.4)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${widget.deliveryInstructionsController?.text.length ?? 0}/200',
+                    style: poppinsRegular.copyWith(
+                      fontSize: Dimensions.fontSizeExtraSmall,
+                      color: Theme.of(ctx).hintColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
           ],
         ]),
       )
+    );
+  }
+
+  Widget _buildFieldLabel(BuildContext context, String label, {bool isRequired = false, bool isOptional = false}) {
+    return RichText(
+      text: TextSpan(
+        text: label,
+        style: poppinsSemiBold.copyWith(
+          fontSize: Dimensions.fontSizeDefault,
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        ),
+        children: [
+          if (isRequired)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
+          if (isOptional)
+            TextSpan(
+              text: ' (Optional)',
+              style: poppinsRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).hintColor,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _AddressLabelAsWidget extends StatelessWidget {
   final LocationProvider locationProvider;
-  const _AddressLabelAsWidget({required this.locationProvider});
+  final TextEditingController? customLabelController;
+  const _AddressLabelAsWidget({required this.locationProvider, this.customLabelController});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          getTranslated('label_us', context),
-          style: poppinsRegular.copyWith(
-            color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeLarge,
-          ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+    final primary = Theme.of(context).primaryColor;
+    return Consumer<LocationProvider>(
+      builder: (_, loc, __) {
+        final types = loc.getAllAddressType;
+        final bool isOtherSelected = types.isNotEmpty &&
+            loc.selectAddressIndex >= 0 &&
+            loc.selectAddressIndex < types.length &&
+            types[loc.selectAddressIndex].toLowerCase() == 'other';
 
-        SizedBox(height: 50, child: ListView.builder(
-          shrinkWrap: true,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          itemCount: locationProvider.getAllAddressType.length,
-          itemBuilder: (context, index) => InkWell(
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            onTap: () {
-              locationProvider.updateAddressIndex(index, true);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: Dimensions.paddingSizeDefault,
-                horizontal: Dimensions.paddingSizeLarge,
-              ),
-              margin: const EdgeInsets.only(right: 17),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                border: Border.all(color: locationProvider.selectAddressIndex == index
-                    ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.6)
-                ),
-                color: locationProvider.selectAddressIndex == index
-                    ? Theme.of(context).primaryColor : Theme.of(context).cardColor.withValues(alpha: 0.9),
-              ),
-              child: Text(
-                getTranslated(locationProvider.getAllAddressType[index].toLowerCase(), context),
-                style: poppinsRegular.copyWith(
-                  color: locationProvider.selectAddressIndex == index
-                      ? Theme.of(context).cardColor
-                      : Theme.of(context).hintColor.withValues(alpha: 0.6),
-                ),
-
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Text(
+              'Label As',
+              style: poppinsSemiBold.copyWith(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontSize: Dimensions.fontSizeDefault,
               ),
             ),
-          ),
-        )),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-      ],
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: List.generate(types.length, (index) {
+                final type = types[index];
+                final isSelected = loc.selectAddressIndex == index;
+                final IconData icon = type.toLowerCase() == 'home'
+                    ? Icons.home_outlined
+                    : (type.toLowerCase().contains('work') ? Icons.work_outline : Icons.more_horiz_rounded);
+                final String label = type.toLowerCase().contains('work') ? 'Work' : getTranslated(type.toLowerCase(), context);
+
+                return InkWell(
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onTap: () => loc.updateAddressIndex(index, true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isSelected ? primary : Theme.of(context).dividerColor.withValues(alpha: 0.4),
+                      ),
+                      color: isSelected ? primary : Theme.of(context).cardColor,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 17, color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color),
+                        const SizedBox(width: 6),
+                        Text(
+                          label,
+                          style: poppinsMedium.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+            if (isOtherSelected && customLabelController != null) ...[
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              CustomTextFieldWidget(
+                hintText: "Enter label name (e.g., Friend's Place)",
+                isShowBorder: true,
+                isShowPrefixIcon: true,
+                prefixIconUrl: Icons.label_outline,
+                inputType: TextInputType.text,
+                controller: customLabelController,
+              ),
+            ],
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+          ],
+        );
+      },
     );
   }
 }

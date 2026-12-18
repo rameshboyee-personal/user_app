@@ -25,6 +25,14 @@ class AddAddressWidget extends StatelessWidget {
   final TextEditingController streetNumberController;
   final TextEditingController houseNumberController;
   final TextEditingController floorNumberController;
+  final TextEditingController? customLabelController;
+  final TextEditingController? apartmentNameController;
+  final TextEditingController? towerBlockController;
+  final TextEditingController? areaLocalityController;
+  final TextEditingController? landmarkController;
+  final TextEditingController? gateNumberController;
+  final TextEditingController? pinCodeController;
+  final TextEditingController? deliveryInstructionsController;
   final AddressModel? address;
   final String countryCode;
 
@@ -38,6 +46,14 @@ class AddAddressWidget extends StatelessWidget {
     required this.streetNumberController,
     required this.floorNumberController,
     required this.houseNumberController,
+    this.customLabelController,
+    this.apartmentNameController,
+    this.towerBlockController,
+    this.areaLocalityController,
+    this.landmarkController,
+    this.gateNumberController,
+    this.pinCodeController,
+    this.deliveryInstructionsController,
     required this.countryCode,
   });
 
@@ -110,16 +126,69 @@ class AddAddressWidget extends StatelessWidget {
             if(!isAvailable) {
               showCustomSnackBarHelper(getTranslated('service_is_not_available', context));
             }else {
+              final String contactName = contactPersonNameController.text.trim();
+              final String contactPhone = contactPersonNumberController.text.trim();
+              final String houseNo = houseNumberController.text.trim();
+              final String area = areaLocalityController?.text.trim() ?? '';
+              final String pin = pinCodeController?.text.trim() ?? '';
+
+              if (contactName.isEmpty) {
+                showCustomSnackBarHelper('Please enter contact person name', isError: true);
+                return;
+              }
+              if (contactPhone.isEmpty || contactPhone.replaceAll(RegExp(r'\D'), '').length < 10) {
+                showCustomSnackBarHelper('Please enter a valid 10-digit contact number', isError: true);
+                return;
+              }
+              if (houseNo.isEmpty) {
+                showCustomSnackBarHelper('Please enter House / Flat / Door Number', isError: true);
+                return;
+              }
+              if (area.isEmpty) {
+                showCustomSnackBarHelper('Please enter Area / Locality', isError: true);
+                return;
+              }
+              if (pin.isEmpty || !RegExp(r'^\d{6}$').hasMatch(pin)) {
+                showCustomSnackBarHelper('Please enter a valid 6-digit PIN Code', isError: true);
+                return;
+              }
+
+              final String baseType = locationProvider.getAllAddressType.isNotEmpty
+                  ? locationProvider.getAllAddressType[locationProvider.selectAddressIndex.clamp(0, locationProvider.getAllAddressType.length - 1)]
+                  : 'Home';
+              final String customLabel = customLabelController?.text.trim() ?? '';
+              final String resolvedAddressType =
+                  (baseType.toLowerCase() == 'other' && customLabel.isNotEmpty) ? customLabel : baseType;
+
+              final String formattedFullAddress = (locationProvider.address?.trim().isNotEmpty ?? false)
+                  ? locationProvider.address!.trim()
+                  : [
+                      houseNo,
+                      if (apartmentNameController?.text.trim().isNotEmpty ?? false)
+                        apartmentNameController!.text.trim(),
+                      if (streetNumberController.text.trim().isNotEmpty)
+                        streetNumberController.text.trim(),
+                      area,
+                      pin,
+                    ].join(', ');
+
               AddressModel addressModel = AddressModel(
-                addressType: locationProvider.getAllAddressType[locationProvider.selectAddressIndex],
-                contactPersonName: contactPersonNameController.text,
-                contactPersonNumber: contactPersonNumberController.text.trim().isEmpty ? '' : '${CountryCode.fromCountryCode(countryCode).dialCode}${contactPersonNumberController.text.trim()}',
-                address: locationProvider.address ?? '',
+                addressType: resolvedAddressType,
+                contactPersonName: contactName,
+                contactPersonNumber: '${CountryCode.fromCountryCode(countryCode).dialCode}$contactPhone',
+                address: formattedFullAddress,
                 latitude: (splashProvider.configModel?.googleMapStatus ?? false) ? locationProvider.position.latitude.toString() : null,
                 longitude: (splashProvider.configModel?.googleMapStatus ?? false) ? locationProvider.position.longitude.toString() : null,
-                floorNumber: floorNumberController.text,
-                houseNumber: houseNumberController.text,
-                streetNumber: streetNumberController.text,
+                floorNumber: floorNumberController.text.trim(),
+                houseNumber: houseNo,
+                streetNumber: streetNumberController.text.trim(),
+                apartmentName: apartmentNameController?.text.trim(),
+                towerBlock: towerBlockController?.text.trim(),
+                areaLocality: area,
+                landmark: landmarkController?.text.trim(),
+                gateNumber: gateNumberController?.text.trim(),
+                pinCode: pin,
+                deliveryInstructions: deliveryInstructionsController?.text.trim(),
               );
               if (isEnableUpdate) {
                 addressModel.id = address!.id;

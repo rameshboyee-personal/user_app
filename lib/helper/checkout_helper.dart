@@ -264,9 +264,20 @@ class CheckOutHelper {
       lastAddress ??= await locationProvider.getLastOrderedAddress();
     }
 
+    AddressModel? preferredAddress;
+    if (orderProvider.addressIndex >= 0 &&
+        locationProvider.addressList != null &&
+        orderProvider.addressIndex < locationProvider.addressList!.length) {
+      preferredAddress = locationProvider.addressList![orderProvider.addressIndex];
+    } else if (locationProvider.selectAddressIndex >= 0 &&
+        locationProvider.addressList != null &&
+        locationProvider.selectAddressIndex < locationProvider.addressList!.length) {
+      preferredAddress = locationProvider.addressList![locationProvider.selectAddressIndex];
+    }
+
     AddressModel? deliveryAddress = CheckOutHelper.getDeliveryAddress(
       addressList: locationProvider.addressList,
-      selectedAddress: orderProvider.addressIndex == -1 ? null : locationProvider.addressList?[orderProvider.addressIndex],
+      selectedAddress: preferredAddress,
       lastOrderAddress: lastAddress,
     );
 

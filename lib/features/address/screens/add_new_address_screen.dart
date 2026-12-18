@@ -39,6 +39,14 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final TextEditingController _streetNumberController = TextEditingController();
   final TextEditingController _houseNumberController = TextEditingController();
   final TextEditingController _florNumberController = TextEditingController();
+  final TextEditingController _customLabelController = TextEditingController();
+  final TextEditingController _apartmentNameController = TextEditingController();
+  final TextEditingController _towerBlockController = TextEditingController();
+  final TextEditingController _areaLocalityController = TextEditingController();
+  final TextEditingController _landmarkController = TextEditingController();
+  final TextEditingController _gateNumberController = TextEditingController();
+  final TextEditingController _pinCodeController = TextEditingController();
+  final TextEditingController _deliveryInstructionsController = TextEditingController();
 
   final FocusNode _addressNode = FocusNode();
   final FocusNode _nameNode = FocusNode();
@@ -107,6 +115,14 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                       stateNode: _stateNode,
                       florNumberController: _florNumberController,
                       florNode: _floorNode,
+                      customLabelController: _customLabelController,
+                      apartmentNameController: _apartmentNameController,
+                      towerBlockController: _towerBlockController,
+                      areaLocalityController: _areaLocalityController,
+                      landmarkController: _landmarkController,
+                      gateNumberController: _gateNumberController,
+                      pinCodeController: _pinCodeController,
+                      deliveryInstructionsController: _deliveryInstructionsController,
                       countryCode: countryCode!,
                       onValueChange: (code){
                         countryCode = code;
@@ -139,6 +155,14 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                         stateNode: _stateNode,
                         florNumberController: _florNumberController,
                         florNode: _floorNode,
+                        customLabelController: _customLabelController,
+                        apartmentNameController: _apartmentNameController,
+                        towerBlockController: _towerBlockController,
+                        areaLocalityController: _areaLocalityController,
+                        landmarkController: _landmarkController,
+                        gateNumberController: _gateNumberController,
+                        pinCodeController: _pinCodeController,
+                        deliveryInstructionsController: _deliveryInstructionsController,
                         countryCode: countryCode!,
                         onValueChange: (code){
                           countryCode = code;
@@ -164,6 +188,14 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
               streetNumberController: _streetNumberController,
               houseNumberController: _houseNumberController,
               floorNumberController: _florNumberController,
+              customLabelController: _customLabelController,
+              apartmentNameController: _apartmentNameController,
+              towerBlockController: _towerBlockController,
+              areaLocalityController: _areaLocalityController,
+              landmarkController: _landmarkController,
+              gateNumberController: _gateNumberController,
+              pinCodeController: _pinCodeController,
+              deliveryInstructionsController: _deliveryInstructionsController,
               countryCode: countryCode!,
             ),
           ]);
@@ -216,20 +248,30 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         }
       }
 
-      _contactPersonNameController.text = '${widget.address?.contactPersonName}';
-      _contactPersonNumberController.text = '${widget.address?.contactPersonNumber}';
+      _contactPersonNameController.text = '${widget.address?.contactPersonName ?? ''}';
+      _contactPersonNumberController.text = '${widget.address?.contactPersonNumber ?? ''}';
       _streetNumberController.text = widget.address?.streetNumber ?? '';
       _houseNumberController.text = widget.address?.houseNumber ?? '';
       _florNumberController.text = widget.address?.floorNumber ?? '';
+      _apartmentNameController.text = widget.address?.apartmentName ?? '';
+      _towerBlockController.text = widget.address?.towerBlock ?? '';
+      _areaLocalityController.text = widget.address?.areaLocality ?? '';
+      _landmarkController.text = widget.address?.landmark ?? '';
+      _gateNumberController.text = widget.address?.gateNumber ?? '';
+      _pinCodeController.text = widget.address?.pinCode ?? '';
+      _deliveryInstructionsController.text = widget.address?.deliveryInstructions ?? '';
 
       if (widget.address?.addressType == 'Home') {
         locationProvider.updateAddressIndex(0, false);
 
-      } else if (widget.address!.addressType == 'Workplace') {
+      } else if (widget.address!.addressType == 'Workplace' || widget.address!.addressType == 'Work') {
         locationProvider.updateAddressIndex(1, false);
 
       } else {
         locationProvider.updateAddressIndex(2, false);
+        if ((widget.address?.addressType ?? '').isNotEmpty && widget.address?.addressType != 'Other') {
+          _customLabelController.text = widget.address!.addressType!;
+        }
       }
 
     }else {
@@ -244,6 +286,16 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           )),
           true, widget.address!.address, forceNotify: false,
         );
+      }
+      final parsed = AddressModel.parseFormattedAddress(widget.address?.address ?? locationProvider.address);
+      if (_streetNumberController.text.isEmpty && parsed.street.isNotEmpty) {
+        _streetNumberController.text = parsed.street;
+      }
+      if (_areaLocalityController.text.isEmpty && parsed.area.isNotEmpty) {
+        _areaLocalityController.text = parsed.area;
+      }
+      if (_pinCodeController.text.isEmpty && parsed.pinCode.isNotEmpty) {
+        _pinCodeController.text = parsed.pinCode;
       }
       if(authProvider.isLoggedIn()){
         String? code = CountryPick.getCountryCode(userModel?.phone);

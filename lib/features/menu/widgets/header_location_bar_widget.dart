@@ -8,6 +8,7 @@ import 'package:flutter_grocery/features/order/providers/order_provider.dart';
 import 'package:flutter_grocery/helper/custom_snackbar_helper.dart';
 import 'package:flutter_grocery/helper/route_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
+import 'package:flutter_grocery/utill/app_constants.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/styles.dart';
 import 'package:geolocator/geolocator.dart';
@@ -61,7 +62,7 @@ class HeaderLocationBarWidget extends StatelessWidget {
 
   ({String label, String address}) _resolveDisplayAddress(LocationProvider locationProvider) {
     final list = locationProvider.addressList;
-    if (list != null && list.isNotEmpty) {
+    if (list != null && list.isNotEmpty && locationProvider.selectAddressIndex >= 0) {
       final int idx = locationProvider.selectAddressIndex.clamp(0, list.length - 1);
       final selected = list[idx];
       final label = (selected.addressType?.trim().isNotEmpty ?? false)
@@ -133,6 +134,17 @@ class _LocationPickerSheetState extends State<_LocationPickerSheet> {
       final addrText = await locationProvider.getAddressFromGeocode(LatLng(pos.latitude, pos.longitude));
       if (!mounted) return;
 
+      final currentAddr = AddressModel(
+        address: addrText,
+        latitude: pos.latitude.toString(),
+        longitude: pos.longitude.toString(),
+        addressType: 'Other',
+      );
+      await locationProvider.sharedPreferences?.setString(
+        AppConstants.userAddress,
+        jsonEncode(currentAddr.toJson()),
+      );
+      locationProvider.updateAddressIndex(-1, false);
       locationProvider.updatePosition(CameraPosition(target: LatLng(pos.latitude, pos.longitude)), true, addrText);
       orderProvider.setAddressIndex(-1);
 

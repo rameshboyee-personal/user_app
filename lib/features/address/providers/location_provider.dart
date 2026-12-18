@@ -43,6 +43,7 @@ class LocationProvider with ChangeNotifier {
   bool _updateAddAddressData = true;
   List<AddressModel>? _addressList;
   List<String> _getAllAddressType = [];
+  static const String _selectedAddressIndexKey = 'selected_address_index';
   int _selectAddressIndex = 0;
 
   String? _pickedAddressLatitude;
@@ -187,6 +188,12 @@ class LocationProvider with ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _addressList = [];
       apiResponse.response!.data.forEach((address) => _addressList!.add(AddressModel.fromJson(address)));
+      final int? savedIdx = sharedPreferences?.getInt(_selectedAddressIndexKey);
+      if (savedIdx != null && savedIdx >= -1 && savedIdx < _addressList!.length) {
+        _selectAddressIndex = savedIdx;
+      } else {
+        _selectAddressIndex = 0;
+      }
       responseModel = ResponseModel(true, 'successful');
     } else {
       _addressList = [];
@@ -279,6 +286,7 @@ class LocationProvider with ChangeNotifier {
 
   void updateAddressIndex(int index, bool notify) {
     _selectAddressIndex = index;
+    sharedPreferences?.setInt(_selectedAddressIndexKey, index);
     if(notify) {
       notifyListeners();
     }
