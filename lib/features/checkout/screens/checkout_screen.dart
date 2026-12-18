@@ -375,26 +375,39 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     ),
                                     const SizedBox(width: Dimensions.paddingSizeSmall),
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Delivery Timing: 8:30 AM – 11:30 AM',
-                                            style: poppinsSemiBold.copyWith(
-                                              fontSize: Dimensions.fontSizeDefault,
-                                              color: Theme.of(context).primaryColor,
+                                      child: Builder(builder: (_) {
+                                        final schedule = configModel.deliverySchedule;
+                                        final hasDates = schedule != null && schedule.dates.isNotEmpty;
+                                        final safeSlot = hasDates
+                                            ? orderProvider.selectDateSlot.clamp(0, schedule.dates.length - 1)
+                                            : 0;
+                                        final String timingText = hasDates
+                                            ? schedule.dates[safeSlot].timeWindow
+                                            : (schedule?.defaultTimeWindow ?? '8:30 AM – 11:30 AM');
+                                        final String cutoffNote = (schedule?.cutoffSummary.isNotEmpty ?? false)
+                                            ? 'Note: Orders are delivered between $timingText on your selected day.\nCut-off: ${schedule!.cutoffSummary}.'
+                                            : 'Note: Orders are delivered between $timingText on your selected day.\nCut-off: Tue 8:00 AM (for Wed) • Sat 8:00 AM (for Sun).';
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Delivery Timing: $timingText',
+                                              style: poppinsSemiBold.copyWith(
+                                                fontSize: Dimensions.fontSizeDefault,
+                                                color: Theme.of(context).primaryColor,
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Note: Orders are delivered between 8:30 AM and 11:30 AM on your selected day.\nCut-off: Tue 8:00 AM (for Wed) • Sat 8:00 AM (for Sun).',
-                                            style: poppinsRegular.copyWith(
-                                              fontSize: Dimensions.fontSizeSmall,
-                                              color: Theme.of(context).textTheme.bodyMedium?.color,
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              cutoffNote,
+                                              style: poppinsRegular.copyWith(
+                                                fontSize: Dimensions.fontSizeSmall,
+                                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
+                                          ],
+                                        );
+                                      }),
                                     ),
                                   ],
                                 ),

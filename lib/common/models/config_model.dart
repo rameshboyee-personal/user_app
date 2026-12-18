@@ -28,6 +28,7 @@ class ConfigModel {
   String? _footerCopyright;
   int? _decimalPointSettings;
   String? _timeFormat;
+  DeliveryScheduleConfig? _deliverySchedule;
   TermsAndConditions? _faq;
   SocialStatus? _socialLoginStatus;
   double? _loyaltyPointItemPurchasePoint;
@@ -297,6 +298,7 @@ class ConfigModel {
   String? get footerCopyright => _footerCopyright;
   int? get decimalPointSettings => _decimalPointSettings;
   String? get timeFormat => _timeFormat;
+  DeliveryScheduleConfig? get deliverySchedule => _deliverySchedule;
   TermsAndConditions? get faq => _faq;
   SocialStatus? get socialLoginStatus => _socialLoginStatus;
   double? get loyaltyPointItemPurchasePoint => _loyaltyPointItemPurchasePoint;
@@ -430,6 +432,10 @@ class ConfigModel {
       _timeFormat = '24';
 
     }
+    _timeFormat = json['time_format']?.toString() ?? '24';
+    _deliverySchedule = json['delivery_schedule'] != null
+        ? DeliveryScheduleConfig.fromJson(json['delivery_schedule'])
+        : null;
     _faq = json['faq'] != null
         ? TermsAndConditions.fromJson(json['faq'])
         : null;
@@ -1282,4 +1288,60 @@ class ForgetPassword {
     'phone': phone,
     'email': email,
   };
+}
+
+class DeliveryScheduleConfig {
+  final String timezone;
+  final List<DeliveryScheduleDate> dates;
+  final String defaultTimeWindow;
+  final String cutoffSummary;
+
+  DeliveryScheduleConfig({
+    required this.timezone,
+    required this.dates,
+    required this.defaultTimeWindow,
+    required this.cutoffSummary,
+  });
+
+  factory DeliveryScheduleConfig.fromJson(Map<String, dynamic> json) {
+    final rawDates = json['dates'] as List<dynamic>? ?? [];
+    return DeliveryScheduleConfig(
+      timezone: json['timezone']?.toString() ?? 'Asia/Kolkata',
+      dates: rawDates
+          .whereType<Map<String, dynamic>>()
+          .map(DeliveryScheduleDate.fromJson)
+          .toList(),
+      defaultTimeWindow: json['default_time_window']?.toString() ?? '8:30 AM – 11:30 AM',
+      cutoffSummary: json['cutoff_summary']?.toString() ?? '',
+    );
+  }
+}
+
+class DeliveryScheduleDate {
+  final String date;
+  final String dayName;
+  final String startTime;
+  final String endTime;
+  final String timeWindow;
+  final String cutoffText;
+
+  DeliveryScheduleDate({
+    required this.date,
+    required this.dayName,
+    required this.startTime,
+    required this.endTime,
+    required this.timeWindow,
+    required this.cutoffText,
+  });
+
+  factory DeliveryScheduleDate.fromJson(Map<String, dynamic> json) {
+    return DeliveryScheduleDate(
+      date: json['date']?.toString() ?? '',
+      dayName: json['day_name']?.toString() ?? '',
+      startTime: json['start_time']?.toString() ?? '08:30:00',
+      endTime: json['end_time']?.toString() ?? '11:30:00',
+      timeWindow: json['time_window']?.toString() ?? '8:30 AM – 11:30 AM',
+      cutoffText: json['cutoff_text']?.toString() ?? '',
+    );
+  }
 }

@@ -89,7 +89,7 @@ class OrderInfoWidget extends StatelessWidget {
                     Text('${getTranslated('delivered_time', context)}:', style: poppinsRegular),
                     const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                    Text('8:30 AM – 11:30 AM', style: poppinsMedium),
+                    Text(Provider.of<SplashProvider>(context, listen: false).configModel?.deliverySchedule?.defaultTimeWindow ?? '8:30 AM – 11:30 AM', style: poppinsMedium),
                   ]),
 
                 ]) : const SizedBox(),
@@ -163,7 +163,7 @@ class OrderInfoWidget extends StatelessWidget {
                       Row(children: [
                         Text('${getTranslated('delivered_time', context)}:', style: poppinsRegular),
                         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                        Text('8:30 AM – 11:30 AM', style: poppinsMedium),
+                        Text(Provider.of<SplashProvider>(context, listen: false).configModel?.deliverySchedule?.defaultTimeWindow ?? '8:30 AM – 11:30 AM', style: poppinsMedium),
                       ]),
                     ]),
                   ) : const SizedBox(),

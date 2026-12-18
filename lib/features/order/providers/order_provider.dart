@@ -17,6 +17,7 @@ import 'package:flutter_grocery/features/order/domain/models/timeslote_model.dar
 import 'package:flutter_grocery/features/order/domain/reposotories/order_repo.dart';
 import 'package:flutter_grocery/features/order/providers/image_note_provider.dart';
 import 'package:flutter_grocery/features/profile/providers/profile_provider.dart';
+import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
 import 'package:flutter_grocery/helper/api_checker_helper.dart';
 import 'package:flutter_grocery/features/order/domain/models/delivery_man_model.dart';
 import 'package:flutter_grocery/helper/date_converter_helper.dart';
@@ -154,10 +155,29 @@ class OrderProvider extends ChangeNotifier {
   }
 
   List<DateTime> getDeliveryDateList() {
+    try {
+      if (Get.context != null) {
+        final schedule = Provider.of<SplashProvider>(Get.context!, listen: false).configModel?.deliverySchedule;
+        if (schedule != null && schedule.dates.isNotEmpty) {
+          return schedule.dates
+              .map((d) => DateTime.tryParse(d.date))
+              .whereType<DateTime>()
+              .toList();
+        }
+      }
+    } catch (_) {}
     return orderRepo!.getDeliveryDateList();
   }
 
   List<String> getDateList() {
+    try {
+      if (Get.context != null) {
+        final schedule = Provider.of<SplashProvider>(Get.context!, listen: false).configModel?.deliverySchedule;
+        if (schedule != null && schedule.dates.isNotEmpty) {
+          return schedule.dates.map((d) => d.date).where((s) => s.isNotEmpty).toList();
+        }
+      }
+    } catch (_) {}
     return orderRepo!.getDateList();
   }
 
