@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_grocery/common/widgets/gst_breakdown_bottom_sheet.dart';
 import 'package:flutter_grocery/common/widgets/price_item_widget.dart';
 import 'package:flutter_grocery/features/cart/widgets/coupon_widget.dart';
 import 'package:flutter_grocery/features/cart/widgets/delivery_option_widget.dart';
@@ -87,13 +88,15 @@ class CartDetailsWidget extends StatelessWidget {
           PriceItemWidget(
             title: getTranslated('discount', context),
             subTitle: '- ${PriceConverterHelper.convertPrice(context, _discount)}',
+            subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-          PriceItemWidget(
-            title: '${configModel.displayTaxLabelWithRate} ${configModel.isVatTexInclude! ? '(${getTranslated('include', context)})' : ''}',
-            subTitle: '${ configModel.isVatTexInclude! ?  '' : '+'} ${PriceConverterHelper.convertPrice(context, _tax)}',
+          GstInfoRowWidget(
+            taxableAmount: (_itemPrice - _discount).clamp(0.0, double.infinity),
+            gstAmount: _tax,
+            isTaxIncluded: configModel.isVatTexInclude ?? false,
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -141,6 +144,7 @@ class CartDetailsWidget extends StatelessWidget {
                   child: PriceItemWidget(
                     title: getTranslated('coupon_discount', context),
                     subTitle: '- ${PriceConverterHelper.convertPrice(context, couponProvider.discount)}',
+                    subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
                   ),
                 ) : const SizedBox();
               }),

@@ -4,11 +4,12 @@ import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/styles.dart';
 
 class PriceItemWidget extends StatelessWidget {
-  const PriceItemWidget({super.key, required this.title, required this.subTitle, this.style});
+  const PriceItemWidget({super.key, required this.title, required this.subTitle, this.style, this.subTitleStyle});
 
   final String title;
   final String subTitle;
   final TextStyle? style;
+  final TextStyle? subTitleStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,7 @@ class PriceItemWidget extends StatelessWidget {
 
       CustomDirectionalityWidget(child: Text(
         subTitle,
-        style: style ?? poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+        style: subTitleStyle ?? style ?? poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
       )),
     ]);
   }

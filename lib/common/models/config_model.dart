@@ -335,7 +335,7 @@ class ConfigModel {
     if ((_globalTaxStatus ?? false) && (_globalTaxAmount ?? 0) > 0 && _globalTaxType == 'percent') {
       final double amt = _globalTaxAmount!;
       final String formatted = amt == amt.truncateToDouble() ? amt.toInt().toString() : amt.toString();
-      return '$displayTaxLabel $formatted%';
+      return '$displayTaxLabel ($formatted%)';
     }
     return displayTaxLabel;
   }

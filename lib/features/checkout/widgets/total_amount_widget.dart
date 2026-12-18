@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_grocery/common/widgets/custom_alert_dialog_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_asset_image_widget.dart';
 import 'package:flutter_grocery/common/widgets/custom_directionality_widget.dart';
+import 'package:flutter_grocery/common/widgets/gst_breakdown_bottom_sheet.dart';
 import 'package:flutter_grocery/features/checkout/widgets/shipping_policy_bottom_sheet.dart';
 import 'package:flutter_grocery/features/order/providers/order_provider.dart';
 import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
@@ -38,9 +39,14 @@ class TotalAmountWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final configModel = Provider.of<SplashProvider>(context, listen: false).configModel;
+    final bool isTaxIncluded = configModel?.isVatTexInclude ?? false;
     final double platformFee = configModel?.effectivePlatformFee ?? 0.0;
     final double packagingFee = configModel?.effectivePackagingFee ?? 0.0;
-    final double itemSubtotal = (amount - platformFee - packagingFee) < 0 ? amount : (amount - platformFee - packagingFee);
+    final double taxVal = tax ?? 0.0;
+    final double discountVal = discount ?? 0.0;
+    final double couponVal = couponDiscount ?? 0.0;
+    final double itemSubtotal = (amount + discountVal + couponVal - (isTaxIncluded ? 0.0 : taxVal) - platformFee - packagingFee)
+        .clamp(0.0, double.infinity);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
 
@@ -69,6 +75,50 @@ class TotalAmountWidget extends StatelessWidget {
         )),
 
       ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      if (discountVal > 0) ...[
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(getTranslated('discount', context),
+            style: poppinsRegular.copyWith(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+          ),
+          CustomDirectionalityWidget(child: Text(
+            '- ${PriceConverterHelper.convertPrice(context, discountVal)}',
+            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: const Color(0xFF1B8E3E)),
+          )),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+
+      if (couponVal > 0) ...[
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(getTranslated('coupon_discount', context),
+            style: poppinsRegular.copyWith(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+          ),
+          CustomDirectionalityWidget(child: Text(
+            '- ${PriceConverterHelper.convertPrice(context, couponVal)}',
+            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: const Color(0xFF1B8E3E)),
+          )),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+
+      GstInfoRowWidget(
+        taxableAmount: (itemSubtotal - discountVal).clamp(0.0, double.infinity),
+        gstAmount: taxVal,
+        isTaxIncluded: isTaxIncluded,
+        titleStyle: poppinsRegular.copyWith(
+          color: Theme.of(context).hintColor.withValues(alpha: 0.7),
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        amountStyle: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+      ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
 
       if (platformFee > 0) ...[
