@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_grocery/common/widgets/gst_breakdown_bottom_sheet.dart';
 import 'package:flutter_grocery/common/widgets/price_item_widget.dart';
+import 'package:flutter_grocery/features/address/domain/models/address_model.dart';
+import 'package:flutter_grocery/features/address/providers/location_provider.dart';
 import 'package:flutter_grocery/features/cart/widgets/coupon_widget.dart';
 import 'package:flutter_grocery/features/cart/widgets/delivery_option_widget.dart';
 import 'package:flutter_grocery/features/coupon/providers/coupon_provider.dart';
@@ -92,21 +94,16 @@ class CartDetailsWidget extends StatelessWidget {
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
 
-
-          GstInfoRowWidget(
-            taxableAmount: (_itemPrice - _discount).clamp(0.0, double.infinity),
-            gstAmount: _tax,
-            isTaxIncluded: configModel.isVatTexInclude ?? false,
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          if (configModel.effectivePlatformFee > 0) ...[
-            PriceItemWidget(
-              title: getTranslated('platform_fee', context),
-              subTitle: '+ ${PriceConverterHelper.convertPrice(context, configModel.effectivePlatformFee)}',
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
+          Consumer<CouponProvider>(builder: (context, couponProvider, _) {
+            return couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Padding(
+              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+              child: PriceItemWidget(
+                title: getTranslated('coupon_discount', context),
+                subTitle: '- ${PriceConverterHelper.convertPrice(context, couponProvider.discount)}',
+                subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
+              ),
+            ) : const SizedBox();
+          }),
 
           if (configModel.effectivePackagingFee > 0) ...[
             PriceItemWidget(
@@ -116,16 +113,27 @@ class CartDetailsWidget extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeSmall),
           ],
 
-          Consumer<OrderProvider>(builder: (context, orderProvider, _) {
+          Consumer2<OrderProvider, LocationProvider>(builder: (context, orderProvider, locationProvider, _) {
+            final SplashProvider splashProvider = Provider.of<SplashProvider>(context, listen: false);
+            final AddressModel? activeAddress = (locationProvider.addressList?.isNotEmpty ?? false)
+                ? ((orderProvider.addressIndex >= 0 && orderProvider.addressIndex < locationProvider.addressList!.length)
+                    ? locationProvider.addressList![orderProvider.addressIndex]
+                    : locationProvider.addressList!.first)
+                : null;
+            final int resolvedBranchIndex = CheckOutHelper.resolveBranchIndexForAddress(
+              branches: splashProvider.configModel?.branches,
+              address: activeAddress,
+              fallbackIndex: orderProvider.branchIndex,
+            );
+            final deliverySetup = (splashProvider.deliveryInfoModelList != null &&
+                    resolvedBranchIndex >= 0 &&
+                    resolvedBranchIndex < splashProvider.deliveryInfoModelList!.length)
+                ? splashProvider.deliveryInfoModelList![resolvedBranchIndex].deliveryChargeSetup
+                : null;
             final bool isSelfPickup = orderProvider.orderType == 'self_pickup';
-            final bool isFixed = CheckOutHelper.getDeliveryChargeType() == DeliveryChargeType.fixed.name;
+            final bool isFixed = deliverySetup?.deliveryChargeType == DeliveryChargeType.fixed.name;
             final double fixedFee = (!isSelfPickup && !_isFreeDelivery && isFixed)
-                ? (Provider.of<SplashProvider>(context, listen: false)
-                        .deliveryInfoModelList?[orderProvider.branchIndex]
-                        .deliveryChargeSetup
-                        ?.fixedDeliveryCharge
-                        ?.toDouble() ??
-                    0.0)
+                ? (deliverySetup?.fixedDeliveryCharge?.toDouble() ?? 0.0)
                 : 0.0;
             final String feeText = (isSelfPickup || _isFreeDelivery)
                 ? getTranslated('free', context)
@@ -137,17 +145,21 @@ class CartDetailsWidget extends StatelessWidget {
                 title: getTranslated('delivery_fee', context),
                 subTitle: feeText,
               ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
 
-              Consumer<CouponProvider>(builder: (context, couponProvider, _) {
-                return couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Padding(
-                  padding: EdgeInsets.symmetric(vertical: couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Dimensions.paddingSizeSmall : 0),
-                  child: PriceItemWidget(
-                    title: getTranslated('coupon_discount', context),
-                    subTitle: '- ${PriceConverterHelper.convertPrice(context, couponProvider.discount)}',
-                    subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
-                  ),
-                ) : const SizedBox();
-              }),
+              if (configModel.effectivePlatformFee > 0) ...[
+                PriceItemWidget(
+                  title: getTranslated('platform_fee', context),
+                  subTitle: '+ ${PriceConverterHelper.convertPrice(context, configModel.effectivePlatformFee)}',
+                ),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              ],
+
+              GstInfoRowWidget(
+                taxableAmount: (_itemPrice - _discount).clamp(0.0, double.infinity),
+                gstAmount: _tax,
+                isTaxIncluded: configModel.isVatTexInclude ?? false,
+              ),
 
               Divider(height: 30, thickness: 1, color: Theme.of(context).disabledColor.withValues(alpha: 0.1)),
 

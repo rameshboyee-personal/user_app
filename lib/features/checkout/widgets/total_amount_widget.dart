@@ -109,34 +109,6 @@ class TotalAmountWidget extends StatelessWidget {
         const SizedBox(height: Dimensions.paddingSizeSmall),
       ],
 
-      GstInfoRowWidget(
-        taxableAmount: (itemSubtotal - discountVal).clamp(0.0, double.infinity),
-        gstAmount: taxVal,
-        isTaxIncluded: isTaxIncluded,
-        titleStyle: poppinsRegular.copyWith(
-          color: Theme.of(context).hintColor.withValues(alpha: 0.7),
-          fontSize: Dimensions.fontSizeDefault,
-        ),
-        amountStyle: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-      ),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-      if (platformFee > 0) ...[
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(getTranslated('platform_fee', context),
-            style: poppinsRegular.copyWith(
-              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
-              fontSize: Dimensions.fontSizeDefault,
-            ),
-          ),
-          CustomDirectionalityWidget(child: Text(
-            '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
-            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-          )),
-        ]),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-      ],
-
       if (packagingFee > 0) ...[
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(getTranslated('packaging_fee', context),
@@ -189,6 +161,34 @@ class TotalAmountWidget extends StatelessWidget {
         )),
 
       ]),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      if (platformFee > 0) ...[
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(getTranslated('platform_fee', context),
+            style: poppinsRegular.copyWith(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+          ),
+          CustomDirectionalityWidget(child: Text(
+            '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
+            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          )),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+
+      GstInfoRowWidget(
+        taxableAmount: (itemSubtotal - discountVal).clamp(0.0, double.infinity),
+        gstAmount: taxVal,
+        isTaxIncluded: isTaxIncluded,
+        titleStyle: poppinsRegular.copyWith(
+          color: Theme.of(context).hintColor.withValues(alpha: 0.7),
+          fontSize: Dimensions.fontSizeDefault,
+        ),
+        amountStyle: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+      ),
       const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

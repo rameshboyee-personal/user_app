@@ -67,22 +67,23 @@ class OrderAmountWidget extends StatelessWidget {
             PriceItemWidget(
               title: 'discount'.tr,
               subTitle: '- ${PriceConverterHelper.convertPrice(context, discount)}',
+              subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
             ),
             const SizedBox(height: 10),
 
             PriceItemWidget(
-              title: '${Provider.of<SplashProvider>(context, listen: false).configModel?.displayTaxLabelWithRate ?? 'tax'.tr} ${isVatInclude ? '(${'include'.tr})' : ''}',
-              subTitle: '${isVatInclude ? '' : '+'} ${PriceConverterHelper.convertPrice(context, tax)}',
+              title: 'coupon_discount'.tr,
+              subTitle: '- ${PriceConverterHelper.convertPrice(context, couponDiscount)}',
+              subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
             ),
             const SizedBox(height: 10),
 
-            if ((platformFee ?? 0) > 0) ...[
-              PriceItemWidget(
-                title: getTranslated('platform_fee', context),
-                subTitle: '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
-              ),
-              const SizedBox(height: 10),
-            ],
+            extraDiscount > 0 ? PriceItemWidget(
+              title: 'extra_discount'.tr,
+              subTitle: '- ${PriceConverterHelper.convertPrice(context, extraDiscount)}',
+              subTitleStyle: poppinsRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: const Color(0xFF1B8E3E)),
+            ) : const SizedBox(),
+            SizedBox(height: extraDiscount > 0 ? 10 : 0),
 
             if ((packagingFee ?? 0) > 0) ...[
               PriceItemWidget(
@@ -91,19 +92,6 @@ class OrderAmountWidget extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-
-            PriceItemWidget(
-              title: 'coupon_discount'.tr,
-              subTitle: '- ${PriceConverterHelper.convertPrice(context, couponDiscount)}',
-            ),
-            const SizedBox(height: 10),
-
-            extraDiscount > 0 ? PriceItemWidget(
-              title: 'extra_discount'.tr,
-              subTitle: '- ${PriceConverterHelper.convertPrice(context, extraDiscount)}',
-            ) : const SizedBox(),
-            SizedBox(height: extraDiscount > 0 ? 10 : 0),
-
 
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Row(children: [
@@ -138,7 +126,21 @@ class OrderAmountWidget extends StatelessWidget {
               )),
 
 
-            ],)
+            ],),
+            const SizedBox(height: 10),
+
+            if ((platformFee ?? 0) > 0) ...[
+              PriceItemWidget(
+                title: getTranslated('platform_fee', context),
+                subTitle: '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
+              ),
+              const SizedBox(height: 10),
+            ],
+
+            PriceItemWidget(
+              title: '${Provider.of<SplashProvider>(context, listen: false).configModel?.displayTaxLabelWithRate ?? 'tax'.tr} ${isVatInclude ? '(${'include'.tr})' : ''}',
+              subTitle: '${isVatInclude ? '' : '+'} ${PriceConverterHelper.convertPrice(context, tax)}',
+            ),
 
           ]),
         ),

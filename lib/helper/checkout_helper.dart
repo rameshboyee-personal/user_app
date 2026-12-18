@@ -80,6 +80,34 @@ class CheckOutHelper {
   }
 
 
+  static int resolveBranchIndexForAddress({
+    required List<Branches>? branches,
+    AddressModel? address,
+    int fallbackIndex = 0,
+  }) {
+    if (branches == null || branches.isEmpty) return fallbackIndex;
+    if (address != null &&
+        (address.latitude?.isNotEmpty ?? false) &&
+        (address.longitude?.isNotEmpty ?? false)) {
+      for (int i = 0; i < branches.length; i++) {
+        if (isBranchAvailable(
+          branches: branches,
+          selectedBranch: branches[i],
+          selectedAddress: address,
+        )) {
+          return i;
+        }
+      }
+    }
+    if (branches.length > 1) {
+      final int hydIdx = branches.indexWhere(
+        (b) => (b.name ?? '').toLowerCase().contains('hyderabad'),
+      );
+      if (hydIdx != -1) return hydIdx;
+    }
+    return fallbackIndex;
+  }
+
   static bool isBranchAvailable({required List<Branches> branches, required Branches selectedBranch, required AddressModel selectedAddress}){
     bool isAvailable = branches.length == 1 && (branches[0].latitude == null || branches[0].latitude!.isEmpty);
 
