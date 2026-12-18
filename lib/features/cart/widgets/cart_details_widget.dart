@@ -4,6 +4,9 @@ import 'package:flutter_grocery/features/cart/widgets/coupon_widget.dart';
 import 'package:flutter_grocery/features/cart/widgets/delivery_option_widget.dart';
 import 'package:flutter_grocery/features/coupon/providers/coupon_provider.dart';
 import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
+import 'package:flutter_grocery/features/order/enums/delivery_charge_type.dart';
+import 'package:flutter_grocery/features/order/providers/order_provider.dart';
+import 'package:flutter_grocery/helper/checkout_helper.dart';
 import 'package:flutter_grocery/helper/price_converter_helper.dart';
 import 'package:flutter_grocery/localization/language_constraints.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
@@ -19,10 +22,11 @@ class CartDetailsWidget extends StatelessWidget {
     required double itemPrice,
     required double tax,
     required double discount,
-  }) : _couponController = couponController, _total = total, _itemPrice = itemPrice, _tax = tax, _discount = discount;
+  }) : _couponController = couponController, _total = total, _isFreeDelivery = isFreeDelivery, _itemPrice = itemPrice, _tax = tax, _discount = discount;
 
   final TextEditingController _couponController;
   final double _total;
+  final bool _isFreeDelivery;
   final double _itemPrice;
   final double _tax;
   final double _discount;
@@ -88,28 +92,68 @@ class CartDetailsWidget extends StatelessWidget {
 
 
           PriceItemWidget(
-            title: '${getTranslated('tax', context)} ${configModel.isVatTexInclude! ? '(${getTranslated('include', context)})' : ''}',
+            title: '${configModel.displayTaxLabelWithRate} ${configModel.isVatTexInclude! ? '(${getTranslated('include', context)})' : ''}',
             subTitle: '${ configModel.isVatTexInclude! ?  '' : '+'} ${PriceConverterHelper.convertPrice(context, _tax)}',
           ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
 
+          if (configModel.effectivePlatformFee > 0) ...[
+            PriceItemWidget(
+              title: getTranslated('platform_fee', context),
+              subTitle: '+ ${PriceConverterHelper.convertPrice(context, configModel.effectivePlatformFee)}',
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+          ],
 
-          Consumer<CouponProvider>(builder: (context, couponProvider, _) {
-            return couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Padding(
-              padding: EdgeInsets.symmetric(vertical: couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Dimensions.paddingSizeSmall : 0),
-              child: PriceItemWidget(
-                title: getTranslated('coupon_discount', context),
-                subTitle: '- ${PriceConverterHelper.convertPrice(context, couponProvider.discount)}',
+          if (configModel.effectivePackagingFee > 0) ...[
+            PriceItemWidget(
+              title: getTranslated('packaging_fee', context),
+              subTitle: '+ ${PriceConverterHelper.convertPrice(context, configModel.effectivePackagingFee)}',
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+          ],
+
+          Consumer<OrderProvider>(builder: (context, orderProvider, _) {
+            final bool isSelfPickup = orderProvider.orderType == 'self_pickup';
+            final bool isFixed = CheckOutHelper.getDeliveryChargeType() == DeliveryChargeType.fixed.name;
+            final double fixedFee = (!isSelfPickup && !_isFreeDelivery && isFixed)
+                ? (Provider.of<SplashProvider>(context, listen: false)
+                        .deliveryInfoModelList?[orderProvider.branchIndex]
+                        .deliveryChargeSetup
+                        ?.fixedDeliveryCharge
+                        ?.toDouble() ??
+                    0.0)
+                : 0.0;
+            final String feeText = (isSelfPickup || _isFreeDelivery)
+                ? getTranslated('free', context)
+                : (isFixed
+                    ? '+ ${PriceConverterHelper.convertPrice(context, fixedFee)}'
+                    : 'Calculated at checkout');
+            return Column(children: [
+              PriceItemWidget(
+                title: getTranslated('delivery_fee', context),
+                subTitle: feeText,
               ),
-            ) : const SizedBox();
+
+              Consumer<CouponProvider>(builder: (context, couponProvider, _) {
+                return couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Padding(
+                  padding: EdgeInsets.symmetric(vertical: couponProvider.coupon?.couponType != 'free_delivery' && couponProvider.discount! > 0 ? Dimensions.paddingSizeSmall : 0),
+                  child: PriceItemWidget(
+                    title: getTranslated('coupon_discount', context),
+                    subTitle: '- ${PriceConverterHelper.convertPrice(context, couponProvider.discount)}',
+                  ),
+                ) : const SizedBox();
+              }),
+
+              Divider(height: 30, thickness: 1, color: Theme.of(context).disabledColor.withValues(alpha: 0.1)),
+
+              PriceItemWidget(
+                title: getTranslated('total_amount', context),
+                subTitle: PriceConverterHelper.convertPrice(context, _total + fixedFee),
+                style: poppinsBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
+              ),
+            ]);
           }),
-
-          Divider(height: 30, thickness: 1, color: Theme.of(context).disabledColor.withValues(alpha: 0.1)),
-
-          PriceItemWidget(
-            title: getTranslated('total_amount', context),
-            subTitle: PriceConverterHelper.convertPrice(context, _total),
-            style: poppinsBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
-          ),
 
         ]),
       ),

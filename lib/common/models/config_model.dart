@@ -43,6 +43,14 @@ class ConfigModel {
   double? _freeDeliveryOverAmount;
   bool? _freeDeliveryStatus;
   bool? _isVatTexInclude;
+  String? _taxLabel;
+  bool? _globalTaxStatus;
+  String? _globalTaxType;
+  double? _globalTaxAmount;
+  bool? _platformFeeStatus;
+  double? _platformFee;
+  bool? _packagingFeeStatus;
+  double? _packagingFee;
   TermsAndConditions? _cancellationPolicy;
   TermsAndConditions? _returnPolicy;
   TermsAndConditions? _refundPolicy;
@@ -313,6 +321,32 @@ class ConfigModel {
   double? get freeDeliveryOverAmount => _freeDeliveryOverAmount;
   bool? get freeDeliveryStatus => _freeDeliveryStatus;
   bool? get isVatTexInclude => _isVatTexInclude;
+  String? get taxLabel => _taxLabel;
+  bool? get globalTaxStatus => _globalTaxStatus;
+  String? get globalTaxType => _globalTaxType;
+  double? get globalTaxAmount => _globalTaxAmount;
+  bool? get platformFeeStatus => _platformFeeStatus;
+  double? get platformFee => _platformFee;
+  bool? get packagingFeeStatus => _packagingFeeStatus;
+  double? get packagingFee => _packagingFee;
+
+  String get displayTaxLabel => (_taxLabel != null && _taxLabel!.trim().isNotEmpty) ? _taxLabel! : 'GST';
+  String get displayTaxLabelWithRate {
+    if ((_globalTaxStatus ?? false) && (_globalTaxAmount ?? 0) > 0 && _globalTaxType == 'percent') {
+      final double amt = _globalTaxAmount!;
+      final String formatted = amt == amt.truncateToDouble() ? amt.toInt().toString() : amt.toString();
+      return '$displayTaxLabel $formatted%';
+    }
+    return displayTaxLabel;
+  }
+  double get effectivePlatformFee => (_platformFeeStatus ?? false) ? (_platformFee ?? 0.0) : 0.0;
+  double get effectivePackagingFee => (_packagingFeeStatus ?? false) ? (_packagingFee ?? 0.0) : 0.0;
+  double calculateGlobalTax(double discountedSubtotal) {
+    if (!(_globalTaxStatus ?? false) || (_globalTaxAmount ?? 0) <= 0) return 0.0;
+    return (_globalTaxType == 'percent')
+        ? (discountedSubtotal * _globalTaxAmount!) / 100
+        : _globalTaxAmount!;
+  }
   TermsAndConditions? get cancellationPolicy => _cancellationPolicy;
   TermsAndConditions? get refundPolicy => _refundPolicy;
   TermsAndConditions? get returnPolicy => _returnPolicy;
@@ -460,6 +494,14 @@ class ConfigModel {
     _maxAmountCodStatus = '${json['maximum_amount_for_cod_order_status']}'.contains('1');
     _freeDeliveryStatus = '${json['free_delivery_over_amount_status']}'.contains('1');
     _isVatTexInclude = '${json['product_vat_tax_status']}' == 'included';
+    _taxLabel = json['tax_label']?.toString();
+    _globalTaxStatus = '${json['global_tax_status']}'.contains('1');
+    _globalTaxType = json['global_tax_type']?.toString() ?? 'percent';
+    _globalTaxAmount = double.tryParse('${json['global_tax_amount']}') ?? 0.0;
+    _platformFeeStatus = '${json['platform_fee_status']}'.contains('1');
+    _platformFee = double.tryParse('${json['platform_fee']}') ?? 0.0;
+    _packagingFeeStatus = '${json['packaging_fee_status']}'.contains('1');
+    _packagingFee = double.tryParse('${json['packaging_fee']}') ?? 0.0;
     _cancellationPolicy = json['cancellation_policy'] != null
         ? TermsAndConditions.fromJson(json['cancellation_policy'])
         : null;
@@ -567,6 +609,14 @@ class ConfigModel {
       data['cookies_management'] = _cookiesManagement!.toJson();
     }
     data['product_vat_tax_status'] = _isVatTexInclude;
+    data['tax_label'] = _taxLabel;
+    data['global_tax_status'] = _globalTaxStatus;
+    data['global_tax_type'] = _globalTaxType;
+    data['global_tax_amount'] = _globalTaxAmount;
+    data['platform_fee_status'] = _platformFeeStatus;
+    data['platform_fee'] = _platformFee;
+    data['packaging_fee_status'] = _packagingFeeStatus;
+    data['packaging_fee'] = _packagingFee;
     data['otp_resend_time'] = _otpResendTime;
     data['google_map_status'] = googleMapStatus;
     data['max_image_upload_size'] = _maxImageUploadSize;

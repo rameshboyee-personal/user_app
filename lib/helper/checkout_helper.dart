@@ -194,19 +194,24 @@ class CheckOutHelper {
             amount: orderProvider.getCheckOutData?.amount ?? 0,
             distance: orderProvider.distance,
             callBack: (deliveryCharge){
-              orderProvider.getCheckOutData?.copyWith(deliveryCharge: deliveryCharge);
+              if (orderProvider.getCheckOutData != null) {
+                orderProvider.setCheckOutData = orderProvider.getCheckOutData!.copyWith(deliveryCharge: deliveryCharge);
+              }
             },
           ));
         }else{
-          orderProvider.getCheckOutData?.copyWith(deliveryCharge: CheckOutHelper.getDeliveryCharge(
+          final double computedDeliveryCharge = CheckOutHelper.getDeliveryCharge(
             freeDeliveryType: orderProvider.getCheckOutData?.freeDeliveryType,
             orderAmount: orderProvider.getCheckOutData?.amount ?? 0,
             distance: orderProvider.distance,
             discount: orderProvider.getCheckOutData?.placeOrderDiscount ?? 0,
             configModel: configModel,
-          ));
+          );
+          if (orderProvider.getCheckOutData != null) {
+            orderProvider.setCheckOutData = orderProvider.getCheckOutData!.copyWith(deliveryCharge: computedDeliveryCharge);
+          }
 
-          orderProvider.setDeliveryCharge(orderProvider.getCheckOutData?.deliveryCharge);
+          orderProvider.setDeliveryCharge(computedDeliveryCharge);
 
         }
 

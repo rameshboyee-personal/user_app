@@ -67,6 +67,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   GoogleMapController? _mapController;
   List<Branches>? _branches = [];
   bool _loading = true;
+  bool _isCheckoutInitializing = true;
   Set<Marker> _markers = HashSet<Marker>();
   Set<Polyline> _polylines = HashSet<Polyline>();
   late bool _isLoggedIn;
@@ -148,8 +149,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   orderAmount: widget.amount, distance: orderProvider.distance, discount: widget.discount ?? 0, configModel: configModel,
                 );
 
-                orderProvider.setDeliveryCharge(deliveryCharge, notify: false);
-                orderProvider.getCheckOutData?.copyWith(deliveryCharge: orderProvider.deliveryCharge, orderNote: _noteController.text);
+                if (!_isCheckoutInitializing && orderProvider.deliveryCharge != deliveryCharge) {
+                  orderProvider.setDeliveryCharge(deliveryCharge, notify: false);
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      orderProvider.setDeliveryCharge(deliveryCharge, notify: true);
+                    }
+                  });
+                }
+                if (!_isCheckoutInitializing && orderProvider.getCheckOutData != null && orderProvider.getCheckOutData!.deliveryCharge != deliveryCharge) {
+                  orderProvider.setCheckOutData = orderProvider.getCheckOutData!.copyWith(
+                    deliveryCharge: deliveryCharge,
+                    orderNote: _noteController.text,
+                  );
+                }
 
                 return Consumer<LocationProvider>(builder: (context, address, child) => Column(children: [
 
@@ -423,18 +436,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         paymentList: _activePaymentList,
                         noteController: _noteController,
                         weightCharge: weightCharge,
+                        amount: widget.amount,
+                        deliveryCharge: deliveryCharge,
+                        discount: widget.discount ?? 0.0,
+                        couponDiscount: widget.couponDiscount ?? 0.0,
+                        tax: widget.tax ?? 0.0,
+                        isLoading: _isCheckoutInitializing || orderProvider.isDistanceLoading,
                       ),
 
                     ])),
 
                     if(ResponsiveHelper.isDesktop(context)) Expanded(
                       flex: 4, child: Column(children: [
-                      DetailsWidget(paymentList: _activePaymentList, noteController: _noteController, weightCharge: weightCharge),
+                      DetailsWidget(
+                        paymentList: _activePaymentList,
+                        noteController: _noteController,
+                        weightCharge: weightCharge,
+                        amount: widget.amount,
+                        deliveryCharge: deliveryCharge,
+                        discount: widget.discount ?? 0.0,
+                        couponDiscount: widget.couponDiscount ?? 0.0,
+                        tax: widget.tax ?? 0.0,
+                        isLoading: _isCheckoutInitializing || orderProvider.isDistanceLoading,
+                      ),
 
                       SizedBox(height: Dimensions.paddingSizeSmall),
 
                       Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                        child: PlaceOrderButtonWidget(discount: widget.discount ?? 0.0, couponDiscount: widget.couponDiscount, tax: widget.tax, scrollController: scrollController, dropdownKey: dropDownKey, weight: weightCharge),
+                        child: PlaceOrderButtonWidget(discount: widget.discount ?? 0.0, couponDiscount: widget.couponDiscount, tax: widget.tax, scrollController: scrollController, dropdownKey: dropDownKey, weight: weightCharge, isSummaryLoading: _isCheckoutInitializing || orderProvider.isDistanceLoading),
                       ),
                     ]),
                     ),
@@ -450,7 +479,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const FooterWebWidget(footerType: FooterType.sliver),
           ])),
 
-          if(!ResponsiveHelper.isDesktop(context)) Center(child: PlaceOrderButtonWidget(discount: widget.discount ?? 0.0, couponDiscount: widget.couponDiscount, tax: widget.tax, scrollController: scrollController, dropdownKey: dropDownKey, weight: weightCharge)),
+          if(!ResponsiveHelper.isDesktop(context)) Center(child: PlaceOrderButtonWidget(discount: widget.discount ?? 0.0, couponDiscount: widget.couponDiscount, tax: widget.tax, scrollController: scrollController, dropdownKey: dropDownKey, weight: weightCharge, isSummaryLoading: _isCheckoutInitializing || orderProvider.isDistanceLoading)),
         ]) : const NotLoggedInWidget(),
       ),
     );
@@ -490,7 +519,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
 
 
-    if(_isLoggedIn || CheckOutHelper.isGuestCheckout()) {
+    try {
+      if(_isLoggedIn || CheckOutHelper.isGuestCheckout()) {
       orderProvider.setAddressIndex(-1, notify: false);
       orderProvider.initializeTimeSlot();
       _branches = splashProvider.configModel!.branches;
@@ -542,6 +572,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         orElse: () => onlinePayments.first,
       );
       orderProvider.savePaymentMethod(index: null, method: preferredMethod, isUpdate: true);
+    }
+    } finally {
+      final double initialDeliveryCharge = CheckOutHelper.getDeliveryCharge(
+        freeDeliveryType: widget.freeDeliveryType,
+        orderAmount: widget.amount,
+        distance: orderProvider.distance,
+        discount: widget.discount ?? 0,
+        configModel: splashProvider.configModel!,
+      );
+      orderProvider.setDeliveryCharge(initialDeliveryCharge, notify: false);
+      if (orderProvider.getCheckOutData != null) {
+        orderProvider.setCheckOutData = orderProvider.getCheckOutData!.copyWith(deliveryCharge: initialDeliveryCharge);
+      }
+      if (mounted) {
+        setState(() {
+          _isCheckoutInitializing = false;
+        });
+      }
     }
 
   }

@@ -126,7 +126,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           double itemsPrice = OrderHelper.getOrderDetailsValue(orderDetailsList: orderProvider.orderDetails, type: OrderValue.itemPrice);
           double discount = OrderHelper.getOrderDetailsValue(orderDetailsList: orderProvider.orderDetails, type: OrderValue.discount);
           double extraDiscount = OrderHelper.getExtraDiscount(trackOrder: orderProvider.trackModel);
-          double tax = OrderHelper.getOrderDetailsValue(orderDetailsList: orderProvider.orderDetails, type: OrderValue.tax);
+          double itemTax = OrderHelper.getOrderDetailsValue(orderDetailsList: orderProvider.orderDetails, type: OrderValue.tax);
+          double tax = (orderProvider.trackModel?.totalTaxAmount != null && (orderProvider.trackModel!.totalTaxAmount! > itemTax))
+              ? orderProvider.trackModel!.totalTaxAmount!
+              : itemTax;
+          double platformFee = orderProvider.trackModel?.platformFee ?? 0;
+          double packagingFee = orderProvider.trackModel?.packagingFee ?? 0;
           bool isVatInclude = OrderHelper.isVatTaxInclude(orderDetailsList: orderProvider.orderDetails);
           TimeSlotModel? timeSlot = OrderHelper.getTimeSlot(timeSlotList: orderProvider.allTimeSlots, timeSlotId: orderProvider.trackModel?.timeSlotId);
 
@@ -135,7 +140,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           double total = OrderHelper.getTotalOrderAmount(
             subTotal: subTotal, discount: discount, extraDiscount: extraDiscount,
             deliveryCharge: deliveryCharge, couponDiscount: orderProvider.trackModel?.couponDiscountAmount,
-          );
+          ) + platformFee + packagingFee;
 
 
           return (orderProvider.orderDetails == null || orderProvider.trackModel == null) ? Center(child: CustomLoaderWidget(color: Theme.of(context).primaryColor)) : orderProvider.orderDetails!.isNotEmpty ?  Column(
@@ -174,6 +179,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 orderModel: widget.orderModel,
                                 phoneNumber: widget.phoneNumber,
                                 weightChargeAmount: orderProvider.trackModel?.weightChargeAmount,
+                                platformFee: platformFee,
+                                packagingFee: packagingFee,
                               ),
                               const SizedBox(height: Dimensions.paddingSizeDefault),
 
@@ -208,6 +215,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                           isVatInclude: isVatInclude,
                           paymentList: OrderHelper.getPaymentList(orderProvider.trackModel),
                           weightChargeAmount: orderProvider.trackModel?.weightChargeAmount,
+                          platformFee: platformFee,
+                          packagingFee: packagingFee,
                         ),
                       ]),
                     ),

@@ -32,6 +32,7 @@ import 'package:flutter_grocery/utill/app_constants.dart';
 import 'package:flutter_grocery/utill/dimensions.dart';
 import 'package:flutter_grocery/utill/styles.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:universal_html/html.dart' as html;
 
 
@@ -45,7 +46,8 @@ class PlaceOrderButtonWidget extends StatelessWidget {
   final ScrollController? scrollController;
   final GlobalKey? dropdownKey;
   final String? orderId;
-  const PlaceOrderButtonWidget({super.key, this.fromOfflinePayment = false, this.discount, this.couponDiscount, this.tax,  this.scrollController,  this.dropdownKey, this.weight, this.orderId});
+  final bool isSummaryLoading;
+  const PlaceOrderButtonWidget({super.key, this.fromOfflinePayment = false, this.discount, this.couponDiscount, this.tax,  this.scrollController,  this.dropdownKey, this.weight, this.orderId, this.isSummaryLoading = false});
 
 
   void _openDropdown() {
@@ -91,7 +93,17 @@ class PlaceOrderButtonWidget extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
 
 
-             if(!fromOfflinePayment) ResponsiveHelper.isDesktop(context) ? AmountWidget(total: total, weight: weight) :
+             if(!fromOfflinePayment) isSummaryLoading
+               ? Shimmer(
+                   child: Padding(
+                     padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                       Container(width: 110, height: 16, decoration: BoxDecoration(color: Theme.of(context).shadowColor.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(4))),
+                       Container(width: 75, height: 18, decoration: BoxDecoration(color: Theme.of(context).shadowColor.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(4))),
+                     ]),
+                   ),
+                 )
+               : ResponsiveHelper.isDesktop(context) ? AmountWidget(total: total, weight: weight) :
              UpsideExpansionWidget(
                title: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
                  Text(getTranslated('total_amount', context), style: poppinsSemiBold.copyWith(
@@ -120,7 +132,7 @@ class PlaceOrderButtonWidget extends StatelessWidget {
               isLoading: orderProvider.isLoading,
               borderRadius: fromOfflinePayment ? Dimensions.radiusSizeLarge : Dimensions.radiusSizeDefault,
             buttonText: getTranslated(fromOfflinePayment ? 'confirm_payment' : 'place_order', context),
-            onPressed: () async{
+            onPressed: isSummaryLoading ? null : () async{
               final AuthProvider authProvider = Provider.of<AuthProvider>(context, listen: false);
               final ProfileProvider profileProvider = Provider.of<ProfileProvider>(context, listen: false);
 

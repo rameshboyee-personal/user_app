@@ -37,6 +37,10 @@ class TotalAmountWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final configModel = Provider.of<SplashProvider>(context, listen: false).configModel;
+    final double platformFee = configModel?.effectivePlatformFee ?? 0.0;
+    final double packagingFee = configModel?.effectivePackagingFee ?? 0.0;
+    final double itemSubtotal = (amount - platformFee - packagingFee) < 0 ? amount : (amount - platformFee - packagingFee);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
 
@@ -60,12 +64,44 @@ class TotalAmountWidget extends StatelessWidget {
         ),
 
         CustomDirectionalityWidget(child: Text(
-          PriceConverterHelper.convertPrice(context, amount),
+          PriceConverterHelper.convertPrice(context, itemSubtotal),
           style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
         )),
 
       ]),
       const SizedBox(height: Dimensions.paddingSizeSmall),
+
+      if (platformFee > 0) ...[
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(getTranslated('platform_fee', context),
+            style: poppinsRegular.copyWith(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+          ),
+          CustomDirectionalityWidget(child: Text(
+            '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
+            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          )),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
+
+      if (packagingFee > 0) ...[
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(getTranslated('packaging_fee', context),
+            style: poppinsRegular.copyWith(
+              color: Theme.of(context).hintColor.withValues(alpha: 0.5),
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+          ),
+          CustomDirectionalityWidget(child: Text(
+            '+ ${PriceConverterHelper.convertPrice(context, packagingFee)}',
+            style: poppinsMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          )),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+      ],
 
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Row(children: [

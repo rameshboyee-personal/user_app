@@ -4,6 +4,8 @@ import 'package:flutter_grocery/common/widgets/custom_directionality_widget.dart
 import 'package:flutter_grocery/common/widgets/custom_divider_widget.dart';
 import 'package:flutter_grocery/common/widgets/price_item_widget.dart';
 import 'package:flutter_grocery/features/order/domain/models/order_model.dart';
+import 'package:flutter_grocery/features/splash/providers/splash_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_grocery/helper/price_converter_helper.dart';
 import 'package:flutter_grocery/helper/responsive_helper.dart';
 import 'package:flutter_grocery/localization/app_localization.dart';
@@ -27,13 +29,15 @@ class OrderAmountWidget extends StatelessWidget {
   final String? phoneNumber;
   final double extraDiscount;
   final double? weightChargeAmount;
+  final double? platformFee;
+  final double? packagingFee;
 
   const OrderAmountWidget({
     super.key, required this.itemsPrice, required this.tax, required this.subTotal,
     required this.discount, required this.couponDiscount, required this.deliveryCharge,
     required this.total, required this.isVatInclude,
     required this.paymentList, this.orderModel, this.phoneNumber, required this.extraDiscount,
-    this.weightChargeAmount
+    this.weightChargeAmount, this.platformFee, this.packagingFee
   });
 
   @override
@@ -67,10 +71,26 @@ class OrderAmountWidget extends StatelessWidget {
             const SizedBox(height: 10),
 
             PriceItemWidget(
-              title: '${'tax'.tr} ${isVatInclude ? '(${'include'.tr})' : ''}',
+              title: '${Provider.of<SplashProvider>(context, listen: false).configModel?.displayTaxLabelWithRate ?? 'tax'.tr} ${isVatInclude ? '(${'include'.tr})' : ''}',
               subTitle: '${isVatInclude ? '' : '+'} ${PriceConverterHelper.convertPrice(context, tax)}',
             ),
             const SizedBox(height: 10),
+
+            if ((platformFee ?? 0) > 0) ...[
+              PriceItemWidget(
+                title: getTranslated('platform_fee', context),
+                subTitle: '+ ${PriceConverterHelper.convertPrice(context, platformFee)}',
+              ),
+              const SizedBox(height: 10),
+            ],
+
+            if ((packagingFee ?? 0) > 0) ...[
+              PriceItemWidget(
+                title: getTranslated('packaging_fee', context),
+                subTitle: '+ ${PriceConverterHelper.convertPrice(context, packagingFee)}',
+              ),
+              const SizedBox(height: 10),
+            ],
 
             PriceItemWidget(
               title: 'coupon_discount'.tr,

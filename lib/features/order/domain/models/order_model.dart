@@ -36,6 +36,8 @@ class OrderModel {
   OfflinePaymentInformation? _offlinePaymentInformation;
   List<OrderImage>? _orderImageList;
   double? _weightChargeAmount;
+  double? _platformFee;
+  double? _packagingFee;
   double? _bringChangeAmount;
   OfflinePayment? _offlinePayment;
 
@@ -153,6 +155,8 @@ class OrderModel {
   OfflinePaymentInformation? get offlinePaymentInformation => _offlinePaymentInformation;
   List<OrderImage>? get orderImageList => _orderImageList;
   double? get weightChargeAmount => _weightChargeAmount;
+  double? get platformFee => _platformFee;
+  double? get packagingFee => _packagingFee;
   double? get bringChangeAmount => _bringChangeAmount;
   OfflinePayment? get offlinePayment => _offlinePayment;
 
@@ -204,6 +208,8 @@ class OrderModel {
         ? null : OfflinePaymentInformation.fromMap(json["offline_payment_information"]);
     _orderImageList = json["order_image"] == null ? [] : List<OrderImage>.from(json["order_image"]!.map((x) => OrderImage.fromMap(x)));
     _weightChargeAmount = double.tryParse(json['weight_charge_amount'].toString());
+    _platformFee = double.tryParse(json['platform_fee'].toString());
+    _packagingFee = double.tryParse(json['packaging_fee'].toString());
     _bringChangeAmount = double.tryParse(json['bring_change_amount'].toString());
     _offlinePayment= json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
@@ -247,6 +253,8 @@ class OrderModel {
     }
     data['extra_discount'] = _extraDiscount;
     data['weight_charge_amount'] = _weightChargeAmount;
+    data['platform_fee'] = _platformFee;
+    data['packaging_fee'] = _packagingFee;
     data['bring_change_amount'] = _bringChangeAmount;
     if (_offlinePayment != null) {
       data['offline_payment'] = _offlinePayment!.toJson();

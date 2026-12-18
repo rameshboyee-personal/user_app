@@ -74,10 +74,14 @@ class _CartScreenState extends State<CartScreen> {
                     tax = tax + ((cartModel.tax ?? 0) * (cartModel.quantity ?? 0));
                   }
 
+                  tax += configModel?.calculateGlobalTax(itemPrice - discount) ?? 0;
+                  final double platformFee = configModel?.effectivePlatformFee ?? 0;
+                  final double packagingFee = configModel?.effectivePackagingFee ?? 0;
+
                   double subTotal = itemPrice + ((configModel?.isVatTexInclude ?? false) ? 0 : tax);
                   bool isFreeDelivery = subTotal >= (configModel?.freeDeliveryOverAmount ?? 0) && (configModel?.freeDeliveryStatus ?? false) || couponProvider.coupon?.couponType == 'free_delivery';
 
-                  double total = subTotal - discount - (Provider.of<CouponProvider>(context).discount ?? 0);
+                  double total = subTotal - discount - (Provider.of<CouponProvider>(context).discount ?? 0) + platformFee + packagingFee;
 
                   double weight = 0.0;
                   weight = isFreeDelivery ? 0 : CartHelper.weightCalculation(cartProvider.cartList);
