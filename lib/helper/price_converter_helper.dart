@@ -20,7 +20,11 @@ class PriceConverterHelper {
     }
     bool isLeft = symbol == '₹' || (config?.currencySymbolPosition ?? 'left') == 'left';
     int decimalPoints = config?.decimalPointSettings ?? 2;
-    String formattedPrice = (price ?? 0).toStringAsFixed(decimalPoints).replaceAllMapped(
+    final double safePrice = price ?? 0;
+    if (decimalPoints < 2 && (safePrice * 100).round() % 100 != 0) {
+      decimalPoints = 2;
+    }
+    String formattedPrice = safePrice.toStringAsFixed(decimalPoints).replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
     );
